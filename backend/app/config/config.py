@@ -1,6 +1,6 @@
 import os
 from typing import Literal
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +28,16 @@ class Settings(BaseSettings):
     )
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+
+    @model_validator(mode="after")
+    def reject_production_defaults(self):
+        if self.ENVIRONMENT == "production" and (
+            self.SECRET_KEY == "SUPER_SECRET_CHANGE_ME_IN_PRODUCTION_1234567890"
+            or len(self.SECRET_KEY) < 32
+            or self.POSTGRES_PASSWORD == "postgres"
+        ):
+            raise ValueError("Production requires a strong SECRET_KEY and a non-default PostgreSQL password")
+        return self
 
     # Database
     POSTGRES_USER: str = "postgres"
