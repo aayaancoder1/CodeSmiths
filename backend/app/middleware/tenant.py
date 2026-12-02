@@ -14,19 +14,9 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         # 1. Correlation/Request ID extraction or generation
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
 
-        # 2. Dynamic logical Multi-Tenancy context extraction (best effort)
-        tenant_id_str = request.headers.get("X-Tenant-ID")
-        tenant_id = None
-        if tenant_id_str:
-            try:
-                tenant_id = uuid.UUID(tenant_id_str)
-            except ValueError:
-                # Log context parsing issues but allow flow to proceed so routes or dependencies can return structured errors
-                logger.warning(f"RequestContextMiddleware: Invalid UUID format received for X-Tenant-ID: {tenant_id_str}")
-
-        # 3. Bind context variables to current request thread/task
+        # Tenant context is populated only after bearer-session validation.
         token_request_id = request_id_ctx.set(request_id)
-        token_tenant_id = tenant_id_ctx.set(tenant_id)
+        token_tenant_id = tenant_id_ctx.set(None)
 
         try:
             # Process the downstream pipeline

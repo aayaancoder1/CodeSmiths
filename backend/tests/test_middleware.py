@@ -4,8 +4,7 @@ Unit tests for RequestContextMiddleware.
 Tests verify:
 - X-Request-ID from incoming request is echoed back in response
 - A UUID is auto-generated if X-Request-ID is missing
-- X-Tenant-ID is accepted but not required for the middleware to pass through
-- Requests with invalid X-Tenant-ID are still forwarded (errors handled by dependencies)
+- X-Tenant-ID cannot establish tenant context without a verified session
 - Context variables are cleaned up after the request
 """
 import uuid
@@ -64,13 +63,13 @@ class TestRequestContextMiddleware:
             response = client.get("/ping")
             assert "X-Request-ID" in response.headers
 
-    def test_tenant_id_propagated_to_context(self, client):
-        """A valid X-Tenant-ID must be available inside request handlers via context var."""
+    def test_tenant_id_header_is_not_trusted(self, client):
+        """A caller-asserted X-Tenant-ID must not become authorization context."""
         tenant_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
         response = client.get("/ctx", headers={"X-Tenant-ID": tenant_id})
         assert response.status_code == 200
         body = response.json()
-        assert body["tenant_id"] == tenant_id
+        assert body["tenant_id"] is None
 
     def test_missing_tenant_id_does_not_fail(self, client):
         """Requests without X-Tenant-ID header must still succeed (returns None in context)."""
@@ -80,9 +79,8 @@ class TestRequestContextMiddleware:
         assert body["tenant_id"] is None
 
     def test_invalid_tenant_id_does_not_crash(self, client):
-        """An invalid UUID for X-Tenant-ID must not crash — middleware logs a warning and continues."""
+        """An invalid X-Tenant-ID also cannot set authorization context."""
         response = client.get("/ctx", headers={"X-Tenant-ID": "not-a-uuid"})
-        # The request still completes — errors are handled downstream by dependencies
         assert response.status_code == 200
         body = response.json()
         # tenant_id context should be None because parsing failed
