@@ -1,0 +1,494 @@
+[
+  {
+    "name": "desktop",
+    "route": "/login",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "nodes": 1
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "nodes": 2
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": null,
+    "focusOrder": [
+      "email",
+      "password",
+      "Show",
+      "remember-me",
+      "Forgot your password?",
+      "🛠️AI Company BrainAccess your organization's",
+      "email",
+      "password"
+    ]
+  },
+  {
+    "name": "desktop",
+    "route": "/dashboard",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 10
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 1184,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "Query Chat UI 💬",
+      "Ask outage query➔",
+      "🛠️ CodeSmiths📊Dashboard💬AI Brain Chat🕸️Kn"
+    ]
+  },
+  {
+    "name": "desktop",
+    "route": "/chat",
+    "violations": [
+      {
+        "id": "aria-prohibited-attr",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 6
+      },
+      {
+        "id": "landmark-unique",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 1184,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "+ New Session",
+      "💬 Payment Outage Investigation",
+      "💡 What caused the payment outage?"
+    ]
+  },
+  {
+    "name": "desktop",
+    "route": "/knowledge-graph",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 5
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 1184,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "INPUT",
+      "↻ Refresh",
+      "+"
+    ]
+  },
+  {
+    "name": "desktop",
+    "route": "/how-it-works",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 3
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 1184,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "🛠️ CodeSmiths📊Dashboard💬AI Brain Chat🕸️Kn",
+      "📊Dashboard",
+      "💬AI Brain Chat"
+    ]
+  },
+  {
+    "name": "tablet",
+    "route": "/login",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "nodes": 1
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "nodes": 2
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": null,
+    "focusOrder": [
+      "email",
+      "password",
+      "Show",
+      "remember-me",
+      "Forgot your password?",
+      "🛠️AI Company BrainAccess your organization's",
+      "email",
+      "password"
+    ]
+  },
+  {
+    "name": "tablet",
+    "route": "/dashboard",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 10
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 564,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "Query Chat UI 💬",
+      "Ask outage query➔",
+      "🛠️ CodeSmiths📊Dashboard💬AI Brain Chat🕸️Kn"
+    ]
+  },
+  {
+    "name": "tablet",
+    "route": "/chat",
+    "violations": [
+      {
+        "id": "aria-prohibited-attr",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 5
+      },
+      {
+        "id": "landmark-unique",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 564,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "+ New Session",
+      "💬 Payment Outage Investigation",
+      "💡 What caused the payment outage?"
+    ]
+  },
+  {
+    "name": "tablet",
+    "route": "/knowledge-graph",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 5
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 564,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "INPUT",
+      "↻ Refresh",
+      "+"
+    ]
+  },
+  {
+    "name": "tablet",
+    "route": "/how-it-works",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 3
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 564,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "🛠️ CodeSmiths📊Dashboard💬AI Brain Chat🕸️Kn",
+      "📊Dashboard",
+      "💬AI Brain Chat"
+    ]
+  },
+  {
+    "name": "tablet",
+    "test": "touch-graph",
+    "before": "flex-grow w-full h-full cursor-grab active:cursor-grabbing outline-none",
+    "after": "flex-grow w-full h-full cursor-grab active:cursor-grabbing outline-none"
+  },
+  {
+    "name": "tablet",
+    "test": "touch-navigation",
+    "url": "http://127.0.0.1:3000/chat"
+  },
+  {
+    "name": "mobile",
+    "route": "/login",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "nodes": 1
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "nodes": 2
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": null,
+    "focusOrder": [
+      "email",
+      "password",
+      "Show",
+      "remember-me",
+      "Forgot your password?",
+      "🛠️AI Company BrainAccess your organization's",
+      "email",
+      "password"
+    ]
+  },
+  {
+    "name": "mobile",
+    "route": "/dashboard",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 4
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 5,
+    "mainWidth": 134,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "Query Chat UI 💬",
+      "Ask outage query➔",
+      "🛠️ CodeSmiths📊Dashboard💬AI Brain Chat🕸️Kn"
+    ]
+  },
+  {
+    "name": "mobile",
+    "route": "/chat",
+    "violations": [
+      {
+        "id": "aria-prohibited-attr",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 2
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "nodes": 1
+      }
+    ],
+    "clipped": 2,
+    "mainWidth": 134,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "AIHello! I am your AI Enterprise Assistant po",
+      "💡 What caused the payment outage?",
+      "💡 Which service failed?"
+    ]
+  },
+  {
+    "name": "mobile",
+    "route": "/knowledge-graph",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 3
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 134,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "INPUT",
+      "↻ Refresh",
+      "+"
+    ]
+  },
+  {
+    "name": "mobile",
+    "route": "/how-it-works",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 3
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "nodes": 1
+      }
+    ],
+    "clipped": 0,
+    "mainWidth": 134,
+    "focusOrder": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home",
+      "System Architecture & Processing PipelineInsi",
+      "🛠️ CodeSmiths📊Dashboard💬AI Brain Chat🕸️Kn",
+      "📊Dashboard"
+    ]
+  },
+  {
+    "name": "mobile",
+    "test": "touch-graph",
+    "before": "flex-grow w-full h-full cursor-grab active:cursor-grabbing outline-none",
+    "after": "flex-grow w-full h-full cursor-grab active:cursor-grabbing outline-none"
+  },
+  {
+    "name": "mobile",
+    "test": "touch-navigation",
+    "url": "http://127.0.0.1:3000/chat"
+  }
+]
