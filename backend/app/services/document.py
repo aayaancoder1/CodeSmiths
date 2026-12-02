@@ -1,5 +1,4 @@
 import logging
-from datetime import datetime
 from uuid import UUID
 from typing import List
 from sqlalchemy import or_, select
@@ -10,7 +9,7 @@ from app.core.context import get_current_tenant_id
 from app.repositories import DocumentRepository, AuditRepository, PermissionRepository
 from app.permissions.engine import PermissionEngine
 from app.audit import AuditService
-from app.events import RedisEventPublisher, IndexingEvent
+from app.models.job import Job
 from app.core.exceptions import PermissionDeniedError, EntityNotFoundError
 
 logger = logging.getLogger(__name__)
@@ -24,7 +23,6 @@ class DocumentService:
         self.doc_repo = DocumentRepository(db)
         self.permission_engine = PermissionEngine(PermissionRepository(db))
         self.audit_service = AuditService(AuditRepository(db))
-        self.publisher = RedisEventPublisher()
 
     async def get_document(self, doc_id: UUID, user_id: UUID) -> Document:
         """Fetch document details, enforcing ACL read access."""
@@ -109,16 +107,11 @@ class DocumentService:
             details={"title": doc.title}
         )
 
-        # 4. Broadcast Delete Event to downstream systems
-        event = IndexingEvent(
-            event_type="document.deleted",
-            document_id=doc.id,
-            source=doc.source,
-            tenant_id=doc.tenant_id,
-            updated_at=datetime.utcnow(),
-            operation="delete",
-            version=doc.current_version
-        )
-        await self.publisher.publish(event)
+        # The vector cleanup job commits atomically with the soft deletion.
+        self.db.add(Job(
+            tenant_id=doc.tenant_id, document_id=doc.id, version=doc.current_version,
+            job_type="document_delete", status="pending",
+        ))
+        await self.db.flush()
 
         return doc

@@ -14,7 +14,7 @@ LEASE = timedelta(minutes=5)
 
 async def claim_document_job(db: AsyncSession, tenant_id: UUID | None = None) -> Job | None:
     now = datetime.now(timezone.utc)
-    filters = [Job.job_type == "document_index", Job.attempts < MAX_ATTEMPTS]
+    filters = [Job.job_type.in_(("document_index", "document_delete")), Job.attempts < MAX_ATTEMPTS]
     if tenant_id is not None:
         filters.append(Job.tenant_id == tenant_id)
     job = (await db.execute(
