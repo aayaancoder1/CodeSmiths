@@ -165,6 +165,7 @@ async def delete_document(
     try:
         doc = await doc_service.delete_document(document_id, user_id=user_id)
         await db.commit()
+        await db.refresh(doc)
         return doc
     except EntityNotFoundError as e:
         await db.rollback()

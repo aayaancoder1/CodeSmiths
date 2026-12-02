@@ -8,6 +8,9 @@ class JobResponse(BaseModel):
     id: uuid.UUID
     tenant_id: uuid.UUID
     job_type: str
+    document_id: uuid.UUID | None = None
+    version: int | None = None
+    attempts: int
     status: str
     error_message: str | None = None
     created_at: datetime
