@@ -2,6 +2,7 @@ import uuid
 from typing import List
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from app.db.session import get_db_session
 from app.dependencies.context import get_tenant_id, get_user_id
 from app.schemas.document import DocumentResponse, DocumentUploadResponse
@@ -12,6 +13,7 @@ from app.repositories.permission import PermissionRepository
 from app.core.exceptions import BrainException, EntityNotFoundError, PermissionDeniedError
 from app.services.upload_validation import read_valid_upload
 from app.services.file_storage import store_original
+from app.models.job import Job
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -76,8 +78,15 @@ async def upload_document(
                 chunks = await doc_repo.get_chunks_for_version(active_ver.id)
                 chunks_count = len(chunks)
 
+        job = (await db.execute(select(Job).where(
+            Job.tenant_id == tenant_id,
+            Job.document_id == doc.id,
+            Job.version == doc.current_version,
+            Job.job_type == "document_index",
+        ))).scalar_one()
         response = DocumentUploadResponse(
             document_id=doc.id,
+            indexing_job_id=job.id,
             title=doc.title,
             version=doc.current_version,
             chunks_count=chunks_count
