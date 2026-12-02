@@ -20,6 +20,8 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
         job_id = job.id
         try:
             chunks = await load_indexable_chunks(db, job)
+            if not chunks:
+                raise ValueError("Document has no indexable chunks")
             client, embedder = await asyncio.to_thread(local_index_clients)
             await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
             await finish_document_job(db, job_id)
