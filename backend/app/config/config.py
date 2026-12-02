@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     # Storage
     STORAGE_DIR: str = str(Path(__file__).resolve().parents[2] / "storage")
     QDRANT_URL: str = "http://127.0.0.1:6333"
+    EMBEDDING_CACHE_DIR: str | None = None
 
     # Rate Limiting
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 100

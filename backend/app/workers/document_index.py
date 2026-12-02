@@ -1,0 +1,44 @@
+"""Run committed document indexing jobs against local Qdrant."""
+
+import asyncio
+import logging
+from uuid import UUID
+
+from app.db.session import async_session_maker
+from app.services.job_queue import claim_document_job, finish_document_job
+from app.services.vector_index import index_chunks, load_indexable_chunks, local_index_clients
+
+logger = logging.getLogger(__name__)
+
+
+async def run_once(tenant_id: UUID | None = None) -> bool:
+    async with async_session_maker() as db:
+        async with db.begin():
+            job = await claim_document_job(db, tenant_id)
+        if job is None:
+            return False
+        job_id = job.id
+        try:
+            chunks = await load_indexable_chunks(db, job)
+            client, embedder = await asyncio.to_thread(local_index_clients)
+            await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
+            await finish_document_job(db, job_id)
+            await db.commit()
+        except Exception:
+            logger.exception("Document indexing job %s failed", job_id)
+            await db.rollback()
+            await finish_document_job(db, job_id, "Indexing failed; retry scheduled if attempts remain")
+            await db.commit()
+        return True
+
+
+async def run_forever() -> None:
+    while True:
+        worked = await run_once()
+        if not worked:
+            await asyncio.sleep(2)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    asyncio.run(run_forever())

@@ -66,6 +66,6 @@ async def load_indexable_chunks(db: AsyncSession, job: Job) -> list[Chunk]:
 
 
 def local_index_clients() -> tuple[QdrantClient, TextEmbedding]:
-    cache = Path(settings.STORAGE_DIR) / "model-cache"
+    cache = Path(settings.EMBEDDING_CACHE_DIR) if settings.EMBEDDING_CACHE_DIR else Path(settings.STORAGE_DIR) / "model-cache"
     cache.mkdir(parents=True, exist_ok=True)
     return QdrantClient(url=settings.QDRANT_URL, timeout=30), TextEmbedding(model_name=MODEL, cache_dir=str(cache))
