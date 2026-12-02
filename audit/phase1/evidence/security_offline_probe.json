@@ -1,0 +1,7 @@
+{
+  "arbitrary_tenant_uuid_accepted": true,
+  "arbitrary_user_uuid_accepted": true,
+  "empty_tenant_omits_vector_filter": true,
+  "nonempty_tenant_sets_filter": true,
+  "scope": "extracted real functions; inert collaborators; not end-to-end exploitation"
+}
