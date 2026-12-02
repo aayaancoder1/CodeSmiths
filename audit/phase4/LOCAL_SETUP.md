@@ -31,6 +31,10 @@ The extended `indexing_http_smoke.py` journey passed upload → worker indexing 
 
 This verifies ingestion, vector indexing, and ACL-checked source retrieval. It does not verify graph provenance, grounded answer generation, or AI execution. Ask, stats, and graph API routes intentionally return 503 to authenticated callers until those paths are safely implemented. The retrieval API `/api/search` returns source excerpts, not a generated answer. Real data must not be used until remaining security and lifecycle work is completed.
 
+The connector sync endpoint also returns 503. Its previous Celery path accepted request-supplied connector configuration and dispatched it before credential storage and worker authorization were established. It must stay closed until those controls are implemented and tested.
+
+On Windows, running several database-backed `pytest-asyncio` tests in one process can reuse an asyncpg pool after the prior test event loop closes. The focused database tests above passed when run in separate pytest processes. The combined invocation failed with `Event loop is closed`; this test harness issue remains to be fixed before using a single full-suite result as evidence.
+
 The optional DOCX dependency is unavailable in this Windows Python environment because Application Control blocks `lxml`'s binary module. Its import is deferred until a DOCX is actually parsed; TXT, Markdown and PDF startup paths remain available. All 16 existing parser tests passed. The existing FastAPI `TestClient` health tests stalled and were interrupted; live HTTP health/readiness checks above were used instead.
 
 The root `test_graph_rag.py` contains a global graph deletion. It now refuses to run unless `P4_DISPOSABLE_GRAPH=1` and `NEO4J_URI=bolt://127.0.0.1:17687` are both set. It has not been executed.
