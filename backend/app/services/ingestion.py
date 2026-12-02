@@ -32,15 +32,17 @@ class IngestionService:
         """Processes a single document payload through the full ingestion pipeline."""
         try:
             # 1. Check if document container already exists
-            query_results = await self.db.execute(
-                self.doc_repo._apply_tenant_filter(
-                    self.doc_repo.model.__table__.select().where(
-                        self.doc_repo.model.source == source_type,
-                        self.doc_repo.model.original_filename == conn_doc.title  # Heuristic source check
+            existing_doc_row = None
+            if source_type != "upload":
+                query_results = await self.db.execute(
+                    self.doc_repo._apply_tenant_filter(
+                        self.doc_repo.model.__table__.select().where(
+                            self.doc_repo.model.source == source_type,
+                            self.doc_repo.model.original_filename == conn_doc.title
+                        )
                     )
                 )
-            )
-            existing_doc_row = query_results.first()
+                existing_doc_row = query_results.first()
             
             # Extract content hash to detect modifications
             content_hash = hashlib.sha256(conn_doc.content).hexdigest()
