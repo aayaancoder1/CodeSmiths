@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Graph = ({ className = '', nodes = [], edges = [] }) => {
+const Graph = ({ className = '' }) => {
   return (
     <div className={`p-6 bg-slate-900 border border-slate-800 rounded-2xl ${className}`}>
       <div className="flex items-center justify-between mb-4">
