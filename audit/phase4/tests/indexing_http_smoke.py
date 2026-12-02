@@ -18,7 +18,7 @@ from fastembed import TextEmbedding
 
 base = os.getenv("P4_API_BASE_URL", "http://127.0.0.1:18002")
 suffix = uuid4().hex
-with httpx.Client(base_url=base, timeout=10) as http:
+with httpx.Client(base_url=base, timeout=60) as http:
     registration = http.post("/auth/register", json={
         "email": f"index-{suffix}@example.com",
         "password": token_urlsafe(24),
@@ -45,4 +45,15 @@ with httpx.Client(base_url=base, timeout=10) as http:
         limit=3, with_payload=True,
     ).points
     assert any(point.payload["document_id"] == upload.json()["document_id"] for point in points)
-    print("Upload, durable claim, local embedding, Qdrant index, and completed status passed.")
+    own = http.post("/api/search", json={"query": "What is the blue release marker?"}, headers=headers)
+    assert own.status_code == 200 and any(item["document_id"] == upload.json()["document_id"] for item in own.json()), own.text
+    assert http.post("/api/search", json={"query": "blue release marker"}).status_code == 401
+    other = http.post("/auth/register", json={
+        "email": f"other-index-{suffix}@example.com",
+        "password": token_urlsafe(24),
+        "workspace_name": f"Other index fixture {suffix}",
+    })
+    assert other.status_code == 201, other.text
+    other_headers = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    assert http.post("/api/search", json={"query": "blue release marker"}, headers=other_headers).json() == []
+    print("Upload, durable worker, Qdrant index, ACL-safe source search, and cross-workspace isolation passed.")

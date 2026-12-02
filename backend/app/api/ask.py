@@ -6,10 +6,13 @@ into FastAPI. Uses the exact same initialization pattern as test_citations.py.
 """
 import os
 import logging
+from uuid import UUID
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.dependencies.auth import Identity, get_current_identity
+from app.db.session import get_db_session
 
 logger = logging.getLogger(__name__)
 
@@ -354,6 +357,27 @@ async def _legacy_graph():
 
 class SecureAskRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
+
+
+class EvidenceItem(BaseModel):
+    document_id: UUID
+    document_title: str
+    chunk_id: UUID
+    text: str
+    start_offset: int
+    end_offset: int
+    score: float
+
+
+@router.post("/search", response_model=list[EvidenceItem])
+async def search_sources(request: SecureAskRequest, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    """Return inspectable source excerpts; no answer is synthesized."""
+    from app.services.evidence_search import search_evidence
+    try:
+        return await search_evidence(db, identity.tenant.id, identity.user.id, request.query)
+    except Exception:
+        logger.exception("Evidence search failed")
+        raise HTTPException(status_code=503, detail="Source search is temporarily unavailable") from None
 
 
 @router.post("/ask")
