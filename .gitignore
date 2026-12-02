@@ -1,1 +1,8 @@
 .env
+node_modules/
+audit/phase1/runtime/
+audit/phase1/tooling/
+audit/phase1/build/
+audit/phase1/vite-cache/
+audit/phase1/browsers/
+audit/phase1/pytest-cache/
