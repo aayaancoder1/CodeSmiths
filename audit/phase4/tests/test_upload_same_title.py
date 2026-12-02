@@ -1,11 +1,13 @@
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 
 from app.connectors.base import ConnectorDocument
 from app.core.context import set_current_tenant_id
 from app.db.session import async_session_maker
 from app.models.auth import Tenant
+from app.models.job import Job
 from app.services.ingestion import IngestionService
 
 
@@ -25,6 +27,8 @@ async def test_manual_uploads_with_same_title_create_separate_documents():
                 two = await service.ingest_connector_document(second, "upload")
                 assert one.id != two.id
                 assert one.current_version == two.current_version == 1
+                jobs = list((await db.execute(select(Job).where(Job.tenant_id == tenant.id))).scalars())
+                assert len(jobs) == 2 and all(job.status == "pending" for job in jobs)
                 await db.rollback()
         finally:
             set_current_tenant_id(None)

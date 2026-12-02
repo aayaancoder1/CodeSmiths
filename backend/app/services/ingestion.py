@@ -8,9 +8,9 @@ from app.connectors import get_connector_class, ConnectorDocument
 from app.parser import get_parser
 from app.chunking import RecursiveCharacterChunker
 from app.metadata import StandardMetadataExtractor
-from app.events import RedisEventPublisher, IndexingEvent
 from app.repositories import DocumentRepository, AuditRepository
 from app.models.document import Document, DocumentVersion, Chunk
+from app.models.job import Job
 from app.audit import AuditService
 from app.core.exceptions import BrainException
 
@@ -24,7 +24,6 @@ class IngestionService:
         self.db = db
         self.doc_repo = DocumentRepository(db)
         self.audit_service = AuditService(AuditRepository(db))
-        self.publisher = RedisEventPublisher()
         self.chunker = RecursiveCharacterChunker(chunk_size=1000, chunk_overlap=200)
         self.metadata_extractor = StandardMetadataExtractor()
 
@@ -168,17 +167,12 @@ class IngestionService:
                 }
             )
 
-            # 8. Event Broadcast (to inform downstream vector DBs, Neo4j, etc.)
-            event = IndexingEvent(
-                event_type=f"document.{operation}d",
-                document_id=doc.id,
-                source=doc.source,
-                tenant_id=doc.tenant_id,
-                updated_at=datetime.utcnow(),
-                operation=operation,
-                version=new_version_num
-            )
-            await self.publisher.publish(event)
+            # The job commits with the document; workers claim it after commit.
+            self.db.add(Job(
+                tenant_id=doc.tenant_id, document_id=doc.id, version=new_version_num,
+                job_type="document_index", status="pending"
+            ))
+            await self.db.flush()
 
             return doc
 
