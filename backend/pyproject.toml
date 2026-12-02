@@ -23,6 +23,7 @@ markdown = "^3.6"
 pyjwt = "^2.8.0"
 pwdlib = {extras = ["argon2"], version = "^0.4.2"}
 cryptography = "^42.0.8"
+qdrant-client = {extras = ["fastembed"], version = ">=1.14.2,<2"}
 prometheus-client = "^0.20.0"
 
 [tool.poetry.group.dev.dependencies]
