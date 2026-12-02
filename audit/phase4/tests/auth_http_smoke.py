@@ -42,6 +42,7 @@ with httpx.Client(base_url=base, timeout=10) as client:
     assert first_upload.status_code == 201, (first_upload.status_code, first_upload.text)
     assert first_upload.json()["indexing_status"] == "pending"
     assert client.get(f"/jobs/{first_upload.json()['indexing_job_id']}", headers={"Authorization": f"Bearer {second_token}"}).json()["status"] == "pending"
+    assert client.get(f"/jobs/{first_upload.json()['indexing_job_id']}", headers=other_headers).status_code == 404
     second_upload = client.post("/documents/upload", headers={"Authorization": f"Bearer {second_token}"}, files={"file": ("notes.txt", b"Second isolated note", "text/plain")})
     assert second_upload.status_code == 201, (second_upload.status_code, second_upload.text)
     assert first_upload.json()["document_id"] != second_upload.json()["document_id"]
