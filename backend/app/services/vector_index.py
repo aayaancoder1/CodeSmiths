@@ -39,6 +39,19 @@ def index_chunks(client: QdrantClient, embedder: TextEmbedding, chunks: list[Chu
     )
 
 
+def delete_document_vectors(client: QdrantClient, job: Job) -> None:
+    if not client.collection_exists(COLLECTION):
+        return
+    client.delete(
+        collection_name=COLLECTION,
+        points_selector=models.FilterSelector(filter=models.Filter(must=[
+            models.FieldCondition(key="tenant_id", match=models.MatchValue(value=str(job.tenant_id))),
+            models.FieldCondition(key="document_id", match=models.MatchValue(value=str(job.document_id))),
+        ])),
+        wait=True,
+    )
+
+
 async def load_indexable_chunks(db: AsyncSession, job: Job) -> list[Chunk]:
     """Reject a stale or cross-tenant job before any vector write."""
     row = (await db.execute(
@@ -68,4 +81,8 @@ async def load_indexable_chunks(db: AsyncSession, job: Job) -> list[Chunk]:
 def local_index_clients() -> tuple[QdrantClient, TextEmbedding]:
     cache = Path(settings.EMBEDDING_CACHE_DIR) if settings.EMBEDDING_CACHE_DIR else Path(settings.STORAGE_DIR) / "model-cache"
     cache.mkdir(parents=True, exist_ok=True)
-    return QdrantClient(url=settings.QDRANT_URL, timeout=30), TextEmbedding(model_name=MODEL, cache_dir=str(cache))
+    return local_qdrant_client(), TextEmbedding(model_name=MODEL, cache_dir=str(cache))
+
+
+def local_qdrant_client() -> QdrantClient:
+    return QdrantClient(url=settings.QDRANT_URL, timeout=30)

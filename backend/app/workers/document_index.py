@@ -6,7 +6,7 @@ from uuid import UUID
 
 from app.db.session import async_session_maker
 from app.services.job_queue import claim_document_job, finish_document_job
-from app.services.vector_index import index_chunks, load_indexable_chunks, local_index_clients
+from app.services.vector_index import delete_document_vectors, index_chunks, load_indexable_chunks, local_index_clients, local_qdrant_client
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +19,15 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
             return False
         job_id = job.id
         try:
-            chunks = await load_indexable_chunks(db, job)
-            if not chunks:
-                raise ValueError("Document has no indexable chunks")
-            client, embedder = await asyncio.to_thread(local_index_clients)
-            await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
+            if job.job_type == "document_delete":
+                client = await asyncio.to_thread(local_qdrant_client)
+                await asyncio.to_thread(delete_document_vectors, client, job)
+            else:
+                chunks = await load_indexable_chunks(db, job)
+                if not chunks:
+                    raise ValueError("Document has no indexable chunks")
+                client, embedder = await asyncio.to_thread(local_index_clients)
+                await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
             await finish_document_job(db, job_id)
             await db.commit()
         except Exception:
