@@ -1,6 +1,6 @@
 import uuid
 from typing import List
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db_session
 from app.dependencies.context import get_tenant_id, get_user_id
@@ -100,14 +100,14 @@ async def upload_document(
     description="Retrieve all active documents scoped to the authenticated tenant."
 )
 async def list_documents(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
     db: AsyncSession = Depends(get_db_session),
     tenant_id: uuid.UUID = Depends(get_tenant_id),
     user_id: uuid.UUID = Depends(get_user_id)
 ):
     doc_service = DocumentService(db)
-    docs = await doc_service.list_documents(skip=skip, limit=limit)
+    docs = await doc_service.list_documents(user_id=user_id, skip=skip, limit=limit)
     return docs
 
 

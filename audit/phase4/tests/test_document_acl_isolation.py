@@ -10,6 +10,7 @@ from app.models.document import Document
 from app.models.permission import Permission
 from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
+from app.services.document import DocumentService
 
 
 @pytest.mark.asyncio
@@ -33,14 +34,19 @@ async def test_document_acl_does_not_cross_tenants_or_inactive_memberships():
                 ])
                 await db.flush()
                 engine = PermissionEngine(PermissionRepository(db))
+                documents = DocumentService(db)
                 set_current_tenant_id(left.id)
                 assert await engine.has_document_access(left_user.id, left_doc.id, "read", db)
+                assert [doc.id for doc in await documents.list_documents(left_user.id)] == [left_doc.id]
                 with pytest.raises(PermissionDeniedError):
                     await engine.has_document_access(left_user.id, right_doc.id, "read", db)
                 set_current_tenant_id(right.id)
                 assert await engine.has_document_access(right_user.id, right_doc.id, "read", db)
+                assert [doc.id for doc in await documents.list_documents(right_user.id)] == [right_doc.id]
                 with pytest.raises(PermissionDeniedError):
                     await engine.has_document_access(left_user.id, right_doc.id, "read", db)
+                with pytest.raises(PermissionDeniedError):
+                    await documents.list_documents(left_user.id)
                 right_user.is_active = False
                 await db.flush()
                 with pytest.raises(PermissionDeniedError):

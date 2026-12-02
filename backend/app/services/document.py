@@ -2,9 +2,11 @@ import logging
 from datetime import datetime
 from uuid import UUID
 from typing import List
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.document import Document, DocumentVersion
+from app.models.permission import Permission
+from app.core.context import get_current_tenant_id
 from app.repositories import DocumentRepository, AuditRepository, PermissionRepository
 from app.permissions.engine import PermissionEngine
 from app.audit import AuditService
@@ -57,10 +59,17 @@ class DocumentService:
         )
         return active_ver.raw_text
 
-    async def list_documents(self, skip: int = 0, limit: int = 100) -> List[Document]:
-        """Fetch list of documents scoped to the active tenant."""
-        # Note: endpoint checks for tenant scoped access. Global document list filters by tenant.
-        query = select(Document).filter(Document.is_active == True).offset(skip).limit(limit)
+    async def list_documents(self, user_id: UUID, skip: int = 0, limit: int = 100) -> List[Document]:
+        """List only documents readable by the active member."""
+        scopes = await self.permission_engine.get_user_roles_and_scopes(user_id, self.db)
+        query = select(Document).filter(Document.is_active == True)
+        if not ({"admin:all", "document:admin"} & set(scopes)):
+            group_ids = await self.permission_engine.permission_repo.get_user_group_ids(user_id)
+            query = query.join(Permission, Permission.document_id == Document.id).filter(
+                Permission.tenant_id == get_current_tenant_id(),
+                or_(Permission.user_id == user_id, Permission.group_id.in_(group_ids)),
+            ).distinct()
+        query = query.order_by(Document.created_at.desc(), Document.id).offset(skip).limit(limit)
         query = self.doc_repo._apply_tenant_filter(query)
         result = await self.db.execute(query)
         return list(result.scalars().all())
