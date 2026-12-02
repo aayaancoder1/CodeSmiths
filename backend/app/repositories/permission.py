@@ -2,7 +2,9 @@ from typing import List
 from uuid import UUID
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.auth import user_groups
+from app.models.auth import Group, User, user_groups
+from app.core.context import get_current_tenant_id
+from app.core.exceptions import TenantIsolationError
 from app.models.permission import Permission
 from app.repositories.base import BaseRepository
 
@@ -22,7 +24,12 @@ class PermissionRepository(BaseRepository[Permission]):
 
     async def get_user_group_ids(self, user_id: UUID) -> List[UUID]:
         """Fetch all group UUIDs that a specific user belongs to."""
-        query = select(user_groups.c.group_id).filter(user_groups.c.user_id == user_id)
+        tenant_id = get_current_tenant_id()
+        if not tenant_id:
+            raise TenantIsolationError("Tenant context is required for group lookup")
+        query = select(user_groups.c.group_id).join(Group, Group.id == user_groups.c.group_id).join(User, User.id == user_groups.c.user_id).filter(
+            user_groups.c.user_id == user_id, Group.tenant_id == tenant_id, User.tenant_id == tenant_id, User.is_active
+        )
         result = await self.db.execute(query)
         return [row[0] for row in result.all()]
 
