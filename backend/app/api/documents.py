@@ -10,6 +10,7 @@ from app.services.ingestion import IngestionService
 from app.connectors.base import ConnectorDocument
 from app.repositories.permission import PermissionRepository
 from app.core.exceptions import BrainException, EntityNotFoundError, PermissionDeniedError
+from app.services.upload_validation import read_valid_upload
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -24,33 +25,32 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 async def upload_document(
     file: UploadFile = File(...),
     title: str = Form(None),
-    source: str = Form("upload"),
     db: AsyncSession = Depends(get_db_session),
     tenant_id: uuid.UUID = Depends(get_tenant_id),
     user_id: uuid.UUID = Depends(get_user_id)
 ):
     """Processes manual file uploads via FastAPI multi-part form data."""
+    filename, content, mime_type, file_extension = await read_valid_upload(file)
+    document_title = (title or filename).strip()
+    if not document_title or len(document_title) > 512:
+        raise HTTPException(status_code=422, detail="Document title must be 1–512 characters")
     try:
         # Instantiate FileUploadConnector via registry to conform to connector architecture
         from app.connectors import get_connector_class
         conn_cls = get_connector_class("file_upload")
         connector = conn_cls(config={})
 
-        content = await file.read()
-        filename = file.filename or "uploaded_file"
-        file_extension = f".{filename.split('.')[-1]}" if "." in filename else ""
-
         # Map details through the connector
         conn_doc = connector.convert_to_connector_document(
             filename=filename,
             content=content,
-            mime_type=file.content_type or "application/octet-stream",
+            mime_type=mime_type,
             file_extension=file_extension,
-            title=title or filename
+            title=document_title
         )
 
         ingestion_service = IngestionService(db)
-        doc = await ingestion_service.ingest_connector_document(conn_doc, source)
+        doc = await ingestion_service.ingest_connector_document(conn_doc, "upload")
 
         # Ensure the creator has administrative permission over this uploaded document
         perm_repo = PermissionRepository(db)
@@ -65,7 +65,6 @@ async def upload_document(
         await db.commit()
 
         # Fetch active version to get correct chunk count
-        active_ver = await doc.versions[0] if doc.versions else None
         chunks_count = 0
         if doc.id:
             from app.repositories.document import DocumentRepository
@@ -85,11 +84,11 @@ async def upload_document(
     except BrainException as e:
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"An unexpected error occurred during upload: {str(e)}"
+            detail="Document upload failed"
         )
 
 

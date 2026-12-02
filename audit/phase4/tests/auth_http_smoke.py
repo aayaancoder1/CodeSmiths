@@ -31,11 +31,22 @@ with httpx.Client(base_url=base, timeout=10) as client:
     other = client.post("/auth/register", json={"email": f"other-{suffix}@example.com", "password": password, "workspace_name": f"Other {suffix}"})
     assert other.status_code == 201
     other_workspace = client.get("/auth/me", headers={"Authorization": f"Bearer {other.json()['access_token']}"}).json()["workspace_id"]
+    other_headers = {"Authorization": f"Bearer {other.json()['access_token']}"}
     asserted = client.get("/auth/me", headers={"Authorization": f"Bearer {second_token}", "X-Tenant-ID": other_workspace})
     assert asserted.status_code == 200 and asserted.json()["workspace_id"] == account.json()["workspace_id"]
     assert client.get("/documents", headers={"X-Tenant-ID": other_workspace, "X-User-ID": account.json()["user_id"]}).status_code == 401
     own_documents = client.get("/documents", headers={"Authorization": f"Bearer {second_token}", "X-Tenant-ID": other_workspace})
     assert own_documents.status_code == 200 and own_documents.json() == []
+    first_upload = client.post("/documents/upload", headers={"Authorization": f"Bearer {second_token}"}, files={"file": ("notes.txt", b"First isolated note", "text/plain")})
+    assert first_upload.status_code == 201, (first_upload.status_code, first_upload.text)
+    second_upload = client.post("/documents/upload", headers={"Authorization": f"Bearer {second_token}"}, files={"file": ("notes.txt", b"Second isolated note", "text/plain")})
+    assert second_upload.status_code == 201, (second_upload.status_code, second_upload.text)
+    assert first_upload.json()["document_id"] != second_upload.json()["document_id"]
+    assert len(client.get("/documents", headers={"Authorization": f"Bearer {second_token}"}).json()) == 2
+    assert client.get("/documents", headers=other_headers).json() == []
+    assert client.get(f"/documents/{first_upload.json()['document_id']}", headers=other_headers).status_code == 403
+    assert client.post("/documents/upload", headers={"Authorization": f"Bearer {second_token}"}, files={"file": ("../escape.txt", b"bad", "text/plain")}).status_code == 422
+    assert client.post("/documents/upload", headers={"Authorization": f"Bearer {second_token}"}, files={"file": ("bad.pdf", b"not a pdf", "application/pdf")}).status_code == 415
     for path in ("/api/stats", "/api/graph"):
         assert client.get(path).status_code == 401
         assert client.get(path, headers={"Authorization": f"Bearer {second_token}"}).status_code == 503
