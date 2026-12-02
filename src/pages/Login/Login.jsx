@@ -1,136 +1,25 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Button from '../../components/ui/Buttons/Button';
-import Input from '../../components/ui/Inputs/Input';
-import Checkbox from '../../components/ui/Inputs/Checkbox';
-import Alert from '../../components/ui/Feedback/Alert';
-import { useToast } from '../../context/ToastContext';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, FileText, Link2, Network } from 'lucide-react';
 
-const Login = () => {
-  const navigate = useNavigate();
-  const { addToast } = useToast();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    // Simulate login authentication
-    setTimeout(() => {
-      setLoading(false);
-      if (email !== 'admin@codesmiths.ai') {
-        setError('Invalid username or password. Try using "admin@codesmiths.ai".');
-      } else {
-        addToast({
-          message: 'Welcome back!',
-          description: 'Signed in successfully. Redirecting to dashboard...',
-          variant: 'success'
-        });
-        // Use a short delay so the toast is visible before navigation
-        setTimeout(() => navigate('/dashboard'), 500);
-      }
-    }, 1500);
-  };
-
-  return (
-    <div className="space-y-6 w-full max-w-md mx-auto">
-      {/* Brand Logo & Title */}
-      <div className="text-center space-y-2">
-        <div
-          className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-2xl select-none mb-2"
-          role="img"
-          aria-label="CodeSmiths logo"
-        >
-          🛠️
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-white font-sans">
-          AI Company Brain
-        </h1>
-        <p className="text-sm text-ui-text-secondary leading-relaxed">
-          Access your organization's unified knowledge graph
-        </p>
-      </div>
-
-      {/* Error Alert */}
-      {error && (
-        <Alert variant="danger" onClose={() => setError('')} role="alert" aria-live="assertive">
-          {error}
-        </Alert>
-      )}
-
-      {/* Login Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-5 bg-ui-surface/40 border border-ui-border p-6 rounded-2xl backdrop-blur-md"
-        aria-label="Sign in form"
-        noValidate
-      >
-        <Input
-          id="email"
-          label="Email Address"
-          type="email"
-          placeholder="name@company.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          disabled={loading}
-          autoComplete="email"
-          aria-required="true"
-        />
-
-        <Input
-          id="password"
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          disabled={loading}
-          autoComplete="current-password"
-          aria-required="true"
-        />
-
-        <div className="flex items-center justify-between text-xs">
-          <Checkbox
-            id="remember-me"
-            label="Remember me"
-            checked={rememberMe}
-            onChange={(checked) => setRememberMe(checked)}
-            disabled={loading}
-          />
-          <a
-            href="#"
-            className="font-semibold text-brand-400 hover:text-brand-300 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/50 rounded"
-            aria-label="Forgot your password?"
-          >
-            Forgot password?
-          </a>
-        </div>
-
-        <Button
-          type="submit"
-          variant="primary"
-          className="w-full mt-2"
-          loading={loading}
-          disabled={!email.trim() || !password.trim()}
-          aria-label="Sign in to your account"
-        >
-          Sign In
-        </Button>
-      </form>
-
-      {/* Demo hint */}
-      <p className="text-center text-[11px] text-ui-text-tertiary">
-        Demo credentials: <span className="font-mono text-ui-text-secondary">admin@codesmiths.ai</span>
-      </p>
-    </div>
-  );
-};
-
-export default Login;
+export default function Login() {
+  return <>
+    <section className="max-w-2xl">
+      <p className="mb-5 text-sm font-semibold text-ui-accent">Knowledge, with its evidence attached.</p>
+      <h1 className="max-w-[16ch] font-serif text-4xl leading-[1.08] tracking-[-.035em] text-ui-text-primary sm:text-5xl lg:text-6xl">Follow an answer back to what your team knows.</h1>
+      <p className="mt-7 max-w-[60ch] text-base leading-7 text-ui-text-secondary">CodeSmiths brings company documents and their relationships into one place to investigate incidents, trace context, and inspect the sources behind a response.</p>
+      <div className="mt-9 flex flex-wrap gap-3"><Link to="/dashboard" className="inline-flex min-h-12 items-center gap-2 rounded-md bg-ui-accent px-5 font-semibold text-ui-accent-contrast no-underline hover:opacity-90">Explore the demo <ArrowRight size={17}/></Link><a href="#about-demo" className="inline-flex min-h-12 items-center rounded-md border border-ui-border px-5 font-medium text-ui-text-primary no-underline hover:bg-ui-surface-raised">What can I explore?</a></div>
+      <p className="mt-4 text-sm text-ui-text-secondary">Demo content is synthetic. No account or production data is used.</p>
+    </section>
+    <section id="about-demo" className="border-t border-ui-border pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" aria-labelledby="demo-heading">
+      <h2 id="demo-heading" className="font-serif text-2xl tracking-tight">A question is the beginning.</h2>
+      <p className="mt-3 max-w-md leading-6 text-ui-text-secondary">Explore the existing product path and see where its supporting systems still need work.</p>
+      <ol className="mt-8 space-y-0">
+        <li className="flex gap-4 border-t border-ui-border py-5"><FileText className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Find relevant material</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">Review the sample incident documents and their context.</p></div></li>
+        <li className="flex gap-4 border-t border-ui-border py-5"><Link2 className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Ask, then inspect</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">See how an answer presents sources. Live generation needs backend services.</p></div></li>
+        <li className="flex gap-4 border-y border-ui-border py-5"><Network className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Explore relationships</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">Open the graph explorer; unavailable data is labeled as unavailable.</p></div></li>
+      </ol>
+      <p className="mt-6 text-sm leading-6 text-ui-text-secondary">Secure sign-in and workspace access are planned backend work. This entry does not claim authentication.</p>
+    </section>
+  </>;
+}

@@ -1,28 +1,19 @@
-import React from 'react';
-import { Outlet } from 'react-router-dom';
+import React, { useCallback, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar/Sidebar';
 import TopNavbar from '../../components/TopNavbar/TopNavbar';
 
-const MainLayout = ({ className = '' }) => {
-  return (
-    <div className={`min-h-screen flex bg-ui-bg text-ui-text-primary ${className}`}>
-      {/* Sidebar Component */}
-      <Sidebar />
-
-      {/* Main Content Container */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top Navigation Component */}
-        <TopNavbar />
-
-        {/* Scrollable Content Area */}
-        <main className="flex-1 overflow-y-auto p-6" id="main-content">
-          <div className="max-w-7xl mx-auto space-y-6">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+export default function MainLayout() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const location = useLocation();
+  React.useEffect(() => { close(); }, [location.pathname, close]);
+  return <div className="flex min-h-screen bg-ui-bg text-ui-text-primary">
+    <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ui-surface focus:px-4 focus:py-2 focus:text-ui-text-primary">Skip to content</a>
+    <Sidebar open={open} onClose={close} />
+    <div className="flex min-w-0 flex-1 flex-col">
+      <TopNavbar onOpenNavigation={() => setOpen(true)} />
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9" id="main-content" tabIndex={-1}><div className="mx-auto w-full max-w-[1280px]"><Outlet /></div></main>
     </div>
-  );
-};
-
-export default MainLayout;
+  </div>;
+}

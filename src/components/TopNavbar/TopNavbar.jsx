@@ -1,28 +1,17 @@
 import React from 'react';
-import Breadcrumb from '../Common/Breadcrumb';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, Search } from 'lucide-react';
+import { useTheme } from '../../theme/ThemeProvider';
 
-const TopNavbar = ({ className = '' }) => {
-  return (
-    <header className={`h-16 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-6 shrink-0 ${className}`}>
-      {/* Left side: Breadcrumb / Page context */}
-      <div className="flex items-center space-x-4">
-        <Breadcrumb />
-      </div>
-
-      {/* Right side: User Profile Placeholder / Status */}
-      <div className="flex items-center space-x-4">
-        <div className="flex items-center space-x-3">
-          <div className="text-right hidden sm:block">
-            <p className="text-xs font-semibold text-slate-200">Thanmayee</p>
-            <p className="text-[10px] text-slate-500">Frontend Lead</p>
-          </div>
-          <div className="w-9 h-9 rounded-full bg-brand-500 border border-slate-700 flex items-center justify-center font-bold text-sm text-white shadow-md">
-            TM
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-};
-
-export default TopNavbar;
+const names = { '/dashboard': 'Overview', '/chat': 'Ask knowledge', '/documents': 'Documents', '/knowledge-graph': 'Knowledge graph', '/how-it-works': 'How it works' };
+export default function TopNavbar({ onOpenNavigation }) {
+  const { pathname } = useLocation();
+  const { preference, setPreference } = useTheme();
+  return <header className="flex min-h-16 items-center gap-3 border-b border-ui-border bg-ui-surface px-4 sm:px-6 lg:px-10">
+    <button type="button" onClick={onOpenNavigation} className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ui-text-primary hover:bg-ui-surface-raised lg:hidden" aria-label="Open navigation"><Menu size={20}/></button>
+    <div className="min-w-0 flex-1 truncate text-sm text-ui-text-secondary"><Link to="/dashboard" className="hidden text-ui-text-secondary no-underline hover:text-ui-text-primary sm:inline">Northstar Operations</Link><span className="hidden px-2 sm:inline" aria-hidden="true">/</span><span className="font-medium text-ui-text-primary">{names[pathname] || 'Workspace'}</span></div>
+    <Link to="/chat" className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm text-ui-text-secondary no-underline hover:bg-ui-surface-raised hover:text-ui-text-primary" aria-label="Ask knowledge"><Search size={17}/><span className="hidden md:inline">Ask</span></Link>
+    <label className="sr-only" htmlFor="theme-preference">Theme preference</label>
+    <select id="theme-preference" value={preference} onChange={e => setPreference(e.target.value)} className="h-11 rounded-md border border-ui-border bg-ui-surface px-2 text-sm text-ui-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent" aria-label="Theme preference"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  </header>;
+}
