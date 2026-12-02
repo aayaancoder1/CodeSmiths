@@ -1,5 +1,4 @@
 import io
-from docx import Document
 from app.parser.base import BaseParser
 from app.core.exceptions import ParserError
 
@@ -9,6 +8,7 @@ class DocxParser(BaseParser):
 
     def parse(self, content: bytes) -> str:
         try:
+            from docx import Document
             # Wrap content bytes in a BytesIO stream
             docx_file = io.BytesIO(content)
             doc = Document(docx_file)
