@@ -27,7 +27,9 @@ $env:PYTHONPATH='backend'
 audit/phase1/runtime/Scripts/python.exe -m app.workers.document_index
 ```
 
-This verifies ingestion and vector indexing, not ACL-safe retrieval, graph provenance, grounded answers, or AI execution. Ask, stats, and graph API routes intentionally return 503 to authenticated callers until those paths enforce document ACLs and tenant-scoped retrieval. The worker currently handles only document indexing. Real data must not be used until remaining security and lifecycle work is completed.
+The extended `indexing_http_smoke.py` journey passed upload → worker indexing → authenticated source search → cross-workspace isolation → soft deletion → immediate search hiding → durable Qdrant cleanup. A database test also confirmed that a second active user in the same workspace cannot retrieve a chunk without document ACL access. Deleted vectors are removed by a separate committed job. The worker handles document indexing and deletion; document updates and reindexing are still incomplete.
+
+This verifies ingestion, vector indexing, and ACL-checked source retrieval. It does not verify graph provenance, grounded answer generation, or AI execution. Ask, stats, and graph API routes intentionally return 503 to authenticated callers until those paths are safely implemented. The retrieval API `/api/search` returns source excerpts, not a generated answer. Real data must not be used until remaining security and lifecycle work is completed.
 
 The optional DOCX dependency is unavailable in this Windows Python environment because Application Control blocks `lxml`'s binary module. Its import is deferred until a DOCX is actually parsed; TXT, Markdown and PDF startup paths remain available. All 16 existing parser tests passed. The existing FastAPI `TestClient` health tests stalled and were interrupted; live HTTP health/readiness checks above were used instead.
 
