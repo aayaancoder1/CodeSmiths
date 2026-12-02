@@ -17,3 +17,8 @@ def test_production_accepts_supplied_credentials():
         POSTGRES_PASSWORD="local-test-only-password",
     )
     assert settings.ENVIRONMENT == "production"
+
+
+def test_session_lifetime_is_bounded():
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, ACCESS_TOKEN_EXPIRE_MINUTES=10080)

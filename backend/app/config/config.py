@@ -27,7 +27,7 @@ class Settings(BaseSettings):
         description="Key used for JWT token signing"
     )
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60, ge=5, le=1440)
 
     @model_validator(mode="after")
     def reject_production_defaults(self):
