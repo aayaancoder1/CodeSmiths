@@ -2,6 +2,9 @@ import logging
 from uuid import UUID
 from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from app.core.context import get_current_tenant_id
+from app.models.auth import Group, User
 from app.models.permission import Permission
 from app.repositories import PermissionRepository, AuditRepository
 from app.permissions.engine import PermissionEngine
@@ -55,11 +58,19 @@ class PermissionService:
             "level": level,
         }
         if principal_type == "user":
+            principal = (await self.db.execute(select(User.id).where(
+                User.id == principal_id, User.tenant_id == get_current_tenant_id(), User.is_active.is_(True),
+            ))).scalar_one_or_none()
             perm_data["user_id"] = principal_id
         elif principal_type == "group":
+            principal = (await self.db.execute(select(Group.id).where(
+                Group.id == principal_id, Group.tenant_id == get_current_tenant_id(),
+            ))).scalar_one_or_none()
             perm_data["group_id"] = principal_id
         else:
             raise ValueError("Invalid principal_type. Must be 'user' or 'group'.")
+        if principal is None:
+            raise EntityNotFoundError("Workspace principal", principal_id)
 
         # 3. Create the rule
         perm = await self.perm_repo.create(perm_data)
