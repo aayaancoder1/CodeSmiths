@@ -2,7 +2,7 @@
 
 ## Identity and visual structure
 
-CodeSmiths uses a geometric document-and-link mark, a restrained green accent, editorial serif headings, and compact application typography. The entry screen introduces the question-to-evidence path; workspace screens use task-specific layouts. Ask is a focused inquiry pane, Documents uses a library and details layout, and Graph pairs a relationship canvas with an accessible entity list.
+CodeSmiths uses a geometric document-and-link mark, a restrained green accent, editorial serif headings, and compact application typography. The entry and ten-step guided demo introduce the question-to-evidence path; workspace screens use task-specific layouts. Ask is a focused inquiry pane, Documents uses a library and details layout, and Graph pairs a relationship canvas with an accessible entity list.
 
 ## Tokens
 

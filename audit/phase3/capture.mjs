@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.dirname(new URL(import.meta.url).pathname).replace(/^\/(\w:)/, '$1');
 const browser = await chromium.launch({ headless: true });
-const routes = ['login', 'dashboard', 'chat', 'documents', 'knowledge-graph', 'how-it-works'];
+const routes = ['login', 'onboarding', 'dashboard', 'chat', 'documents', 'knowledge-graph', 'how-it-works'];
 const sizes = [1920, 1440, 1280, 1024, 768, 390, 320];
 const errors = [];
 for (const theme of ['light', 'dark']) {

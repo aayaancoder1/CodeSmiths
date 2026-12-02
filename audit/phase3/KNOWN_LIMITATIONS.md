@@ -17,4 +17,4 @@
 
 - Only mounted routes received the full design pass. Unmounted legacy components and pages remain in the repository and should be reconciled after backend route and product decisions.
 - Manual screen-reader and physical-device review are still needed. Browser tests used emulation.
-- A comprehensive real-data onboarding flow and secure account creation were intentionally not fabricated. They remain product work after the identity and workspace contracts exist.
+- A real-data onboarding flow and secure account creation were intentionally not fabricated. They remain product work after the identity and workspace contracts exist.

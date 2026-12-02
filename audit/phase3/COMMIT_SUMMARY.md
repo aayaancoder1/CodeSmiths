@@ -10,5 +10,7 @@
 | `c9a3c8a` | Honest Ask, evidence and Documents workflows |
 | `d0c030f` | Truthful workspace overview |
 | `09bce9d` | Replace unsupported pipeline claims; repair accessibility findings |
+| `6e8b35f` | Phase 3 reports and 84-screen first final capture |
+| `afc5552` | Persistent ten-step guided synthetic demo |
 
 The phase uses focused commits rather than a single redesign commit. The initial theme commit preceded creation of the `codex/phase3-product-experience` branch and is included in that branch history. No force push or history rewrite was used.

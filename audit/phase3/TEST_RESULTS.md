@@ -2,10 +2,10 @@
 
 ## Commands and outcomes
 
-- `npm run build`: pass; Vite built 1,491 modules, output JS 220.52 kB before gzip. Browserslist data age warning remains.
+- `npm run build`: pass; Vite built 1,492 modules, output JS 226.81 kB before gzip. Browserslist data age warning remains.
 - `npm run lint`: pass, zero warnings and errors.
-- `node audit/phase3/capture.mjs`: pass, 84 screenshots, zero page errors and zero document-level horizontal-overflow findings across six mounted routes, seven widths, and two themes. Screenshots are in `screenshots/light/` and `screenshots/dark/`. `screenshots/before/` preserves the 15 Phase 1 browser captures. `screenshots/responsive/` contains supplemental shell and drawer captures.
-- `node audit/phase3/verify.mjs`: pass. Demo entry, mobile navigation open/Escape close, and graph selection all succeeded. Axe reported no automated violations for six routes in both themes at 390 px.
+- `node audit/phase3/capture.mjs`: pass, 98 screenshots, zero page errors and zero document-level horizontal-overflow findings across seven mounted routes, seven widths, and two themes. Screenshots are in `screenshots/light/` and `screenshots/dark/`. `screenshots/before/` preserves the 15 Phase 1 browser captures. `screenshots/responsive/` contains supplemental shell and drawer captures.
+- `node audit/phase3/verify.mjs`: pass. Saved guided-demo progress, demo entry, mobile navigation open/Escape close, and graph selection all succeeded. Axe reported no automated violations for seven routes in both themes at 390 px.
 - `audit/phase3/check-shell.mjs`: targeted 1440, 390 and 320 px shell review; no overflow; mobile drawer Escape restored focus to its trigger.
 
 ## Boundaries
