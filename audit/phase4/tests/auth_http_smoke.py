@@ -60,6 +60,7 @@ with httpx.Client(base_url=base, timeout=10) as client:
         assert client.get(path, headers={"Authorization": f"Bearer {second_token}"}).status_code == 503
     assert client.post("/api/ask", json={"query": "What is private?", "tenant_id": other_workspace}).status_code == 401
     assert client.post("/api/ask", json={"query": "What is private?", "tenant_id": other_workspace}, headers={"Authorization": f"Bearer {second_token}"}).status_code == 503
+    assert client.post("/connectors/google_drive/sync", json={"config": {}}, headers={"Authorization": f"Bearer {second_token}"}).status_code == 503
 
 print("Registration, login, identity, revocation, and duplicate-email checks passed against the isolated API.")
 
