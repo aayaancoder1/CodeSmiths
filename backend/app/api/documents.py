@@ -11,6 +11,7 @@ from app.connectors.base import ConnectorDocument
 from app.repositories.permission import PermissionRepository
 from app.core.exceptions import BrainException, EntityNotFoundError, PermissionDeniedError
 from app.services.upload_validation import read_valid_upload
+from app.services.file_storage import store_original
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -34,7 +35,9 @@ async def upload_document(
     document_title = (title or filename).strip()
     if not document_title or len(document_title) > 512:
         raise HTTPException(status_code=422, detail="Document title must be 1–512 characters")
+    stored_path = None
     try:
+        stored_path = store_original(tenant_id, content)
         # Instantiate FileUploadConnector via registry to conform to connector architecture
         from app.connectors import get_connector_class
         conn_cls = get_connector_class("file_upload")
@@ -48,6 +51,7 @@ async def upload_document(
             file_extension=file_extension,
             title=document_title
         )
+        conn_doc.metadata["storage_path"] = str(stored_path)
 
         ingestion_service = IngestionService(db)
         doc = await ingestion_service.ingest_connector_document(conn_doc, "upload")
@@ -62,8 +66,6 @@ async def upload_document(
                 "level": "admin"
             })
 
-        await db.commit()
-
         # Fetch active version to get correct chunk count
         chunks_count = 0
         if doc.id:
@@ -74,18 +76,24 @@ async def upload_document(
                 chunks = await doc_repo.get_chunks_for_version(active_ver.id)
                 chunks_count = len(chunks)
 
-        return DocumentUploadResponse(
+        response = DocumentUploadResponse(
             document_id=doc.id,
             title=doc.title,
             version=doc.current_version,
             chunks_count=chunks_count
         )
+        await db.commit()
+        return response
 
     except BrainException as e:
         await db.rollback()
+        if stored_path:
+            stored_path.unlink(missing_ok=True)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
     except Exception:
         await db.rollback()
+        if stored_path:
+            stored_path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Document upload failed"
