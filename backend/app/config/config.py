@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from typing import Literal
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -81,7 +82,7 @@ class Settings(BaseSettings):
         return self.CELERY_RESULT_BACKEND or self.REDIS_URL
 
     # Storage
-    STORAGE_DIR: str = "D:\\Programs\\Projects\CodeSmiths\\backend\\storage"
+    STORAGE_DIR: str = str(Path(__file__).resolve().parents[2] / "storage")
 
     # Rate Limiting
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 100
