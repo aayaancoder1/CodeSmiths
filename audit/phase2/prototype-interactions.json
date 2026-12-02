@@ -1,0 +1,22 @@
+[
+  {
+    "step": "sign-in example",
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "step": "continue",
+    "heading": "Northstar Operations"
+  },
+  {
+    "step": "workspace",
+    "heading": "Sample Team"
+  },
+  {
+    "step": "evidence dialog",
+    "open": true
+  },
+  {
+    "step": "upload disclaimer",
+    "copy": "Prototype only. No bytes will be uploaded or indexed."
+  }
+]

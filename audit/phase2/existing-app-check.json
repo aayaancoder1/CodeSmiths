@@ -1,0 +1,27 @@
+[
+  {
+    "route": "login",
+    "heading": "AI Company Brain",
+    "mainWidth": null
+  },
+  {
+    "route": "dashboard",
+    "heading": "AI Company Brain",
+    "mainWidth": 134
+  },
+  {
+    "route": "chat",
+    "heading": "Corporate Brain AI",
+    "mainWidth": 134
+  },
+  {
+    "route": "knowledge-graph",
+    "heading": "Knowledge Graph Explorer",
+    "mainWidth": 134
+  },
+  {
+    "route": "how-it-works",
+    "heading": "System Architecture & Processing Pipeline",
+    "mainWidth": 134
+  }
+]
