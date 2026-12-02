@@ -1,81 +1,60 @@
+const themeColor = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        // Design tokens structure for SaaS Enterprise Aesthetic (Dark Mode)
-        brand: {
-          50: '#f4f6ff',
-          100: '#ebf0ff',
-          200: '#d9e2ff',
-          300: '#b8caff',
-          400: '#94abff',
-          500: '#5c7cff', // Primary blue (Linear style)
-          600: '#4361ee',
-          700: '#344bc7',
-          800: '#28389c',
-          900: '#1d2770',
-          950: '#111645',
-        },
+        brand: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, themeColor(`brand-${shade}`)])),
         ui: {
-          bg: '#090a0f',        // Darkest background
-          surface: '#11131c',   // Elevated surface container
-          surfaceHover: '#1a1d29',
-          border: '#1f2433',    // Border default
-          borderHover: '#2e354a',
-          divider: '#161924',
-          
+          bg: themeColor('ui-bg'),
+          surface: themeColor('ui-surface'),
+          'surface-raised': themeColor('ui-surface-hover'),
+          surfaceHover: themeColor('ui-surface-hover'),
+          accent: 'var(--accent)',
+          'accent-contrast': 'var(--accent-contrast)',
+          focus: 'var(--focus-ring)',
+          border: themeColor('ui-border'),
+          borderHover: themeColor('ui-border-hover'),
+          divider: themeColor('ui-divider'),
           text: {
-            primary: '#f8fafc',
-            secondary: '#94a3b8',
-            tertiary: '#64748b',
-            disabled: '#475569',
+            primary: themeColor('ui-text-primary'),
+            secondary: themeColor('ui-text-secondary'),
+            tertiary: themeColor('ui-text-tertiary'),
+            disabled: themeColor('ui-text-disabled'),
           },
-          
           success: {
-            bg: '#064e3b',
-            border: '#047857',
-            text: '#34d399',
-            solid: '#10b981',
+            bg: themeColor('ui-success-bg'),
+            border: themeColor('ui-success-border'),
+            text: themeColor('ui-success-text'),
+            solid: themeColor('ui-success-solid'),
           },
           warning: {
-            bg: '#78350f',
-            border: '#b45309',
-            text: '#fbbf24',
-            solid: '#f59e0b',
+            bg: themeColor('ui-warning-bg'),
+            border: themeColor('ui-warning-border'),
+            text: themeColor('ui-warning-text'),
+            solid: themeColor('ui-warning-solid'),
           },
           danger: {
-            bg: '#4c0519',
-            border: '#9f1239',
-            text: '#fda4af',
-            solid: '#f43f5e',
+            bg: themeColor('ui-danger-bg'),
+            border: themeColor('ui-danger-border'),
+            text: themeColor('ui-danger-text'),
+            solid: themeColor('ui-danger-solid'),
           },
           info: {
-            bg: '#0c4a6e',
-            border: '#0369a1',
-            text: '#7dd3fc',
-            solid: '#0ea5e9',
-          }
-        }
+            bg: themeColor('ui-info-bg'),
+            border: themeColor('ui-info-border'),
+            text: themeColor('ui-info-text'),
+            solid: themeColor('ui-info-solid'),
+          },
+        },
       },
-      fontFamily: {
-        sans: ['Inter', 'Outfit', 'system-ui', 'sans-serif'],
-      },
+      fontFamily: { sans: ['Inter', 'Outfit', 'system-ui', 'sans-serif'] },
       spacing: {
-        '4': '4px',
-        '8': '8px',
-        '12': '12px',
-        '16': '16px',
-        '20': '20px',
-        '24': '24px',
-        '32': '32px',
-        '40': '40px',
-        '48': '48px',
-      }
+        '4': '4px', '8': '8px', '12': '12px', '16': '16px',
+        '20': '20px', '24': '24px', '32': '32px', '40': '40px', '48': '48px',
+      },
     },
   },
   plugins: [],
