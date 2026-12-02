@@ -36,6 +36,11 @@ with httpx.Client(base_url=base, timeout=10) as client:
     assert client.get("/documents", headers={"X-Tenant-ID": other_workspace, "X-User-ID": account.json()["user_id"]}).status_code == 401
     own_documents = client.get("/documents", headers={"Authorization": f"Bearer {second_token}", "X-Tenant-ID": other_workspace})
     assert own_documents.status_code == 200 and own_documents.json() == []
+    for path in ("/api/stats", "/api/graph"):
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"Authorization": f"Bearer {second_token}"}).status_code == 503
+    assert client.post("/api/ask", json={"query": "What is private?", "tenant_id": other_workspace}).status_code == 401
+    assert client.post("/api/ask", json={"query": "What is private?", "tenant_id": other_workspace}, headers={"Authorization": f"Bearer {second_token}"}).status_code == 503
 
 print("Registration, login, identity, revocation, and duplicate-email checks passed against the isolated API.")
 

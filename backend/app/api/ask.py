@@ -7,8 +7,9 @@ into FastAPI. Uses the exact same initialization pattern as test_citations.py.
 import os
 import logging
 from typing import Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from app.dependencies.auth import Identity, get_current_identity
 
 logger = logging.getLogger(__name__)
 
@@ -123,8 +124,7 @@ def _ensure_initialized():
 
 # --- Endpoint ---
 
-@router.post("/ask", response_model=AskResponse, summary="Ask the GraphRAG pipeline a question")
-async def ask(request: AskRequest):
+async def _legacy_ask(request: AskRequest):
     """
     End-to-end GraphRAG query:
     1. Embed query via SentenceTransformers
@@ -232,8 +232,7 @@ class SystemStats(BaseModel):
     status: str
 
 
-@router.get("/stats", response_model=SystemStats, summary="Get real system and database metrics")
-async def get_stats():
+async def _legacy_stats():
     """
     Query Qdrant and Neo4j for actual document, node, and relationship counts.
     """
@@ -310,8 +309,7 @@ class GraphTopologyResponse(BaseModel):
     edges: list[GraphEdgeInfo]
 
 
-@router.get("/graph", response_model=GraphTopologyResponse, summary="Get full Neo4j knowledge graph topology")
-async def get_graph():
+async def _legacy_graph():
     """
     Fetch all nodes and relationships directly from Neo4j to display in the UI.
     """
@@ -352,4 +350,23 @@ async def get_graph():
         raise HTTPException(status_code=500, detail=f"Error querying graph: {str(e)}")
 
     return GraphTopologyResponse(nodes=nodes, edges=edges)
+
+
+class SecureAskRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+
+
+@router.post("/ask")
+async def ask(_: SecureAskRequest, identity: Identity = Depends(get_current_identity)):
+    raise HTTPException(status_code=503, detail="Knowledge retrieval is unavailable until document ACL and tenant-scoped indexes are enforced")
+
+
+@router.get("/stats")
+async def get_stats(identity: Identity = Depends(get_current_identity)):
+    raise HTTPException(status_code=503, detail="Workspace statistics are unavailable until data sources are tenant scoped")
+
+
+@router.get("/graph")
+async def get_graph(identity: Identity = Depends(get_current_identity)):
+    raise HTTPException(status_code=503, detail="The live graph is unavailable until tenant-scoped traversal is implemented")
 
