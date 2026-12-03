@@ -3,7 +3,6 @@
 import asyncio
 from uuid import UUID
 
-from qdrant_client import models
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,10 +10,11 @@ from app.core.exceptions import PermissionDeniedError
 from app.models.document import Chunk, Document, DocumentVersion
 from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
-from app.services.vector_index import COLLECTION, local_index_clients
 
 
 def _vector_candidates(query: str, tenant_id: UUID) -> list[tuple[UUID, float]]:
+    from qdrant_client import models
+    from app.services.vector_index import COLLECTION, local_index_clients
     client, embedder = local_index_clients()
     if not client.collection_exists(COLLECTION):
         return []
