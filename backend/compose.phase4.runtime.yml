@@ -24,6 +24,7 @@ services:
       - 127.0.0.1:18002:8000
     volumes:
       - backend_data:/data
+      - ./app:/app/app:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,6 +43,7 @@ services:
     environment: *backend_environment
     volumes:
       - backend_data:/data
+      - ./app:/app/app:ro
     depends_on:
       postgres:
         condition: service_healthy
