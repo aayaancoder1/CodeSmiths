@@ -4,6 +4,7 @@ from app.models.document import Document, DocumentVersion, Chunk
 from app.models.permission import Permission
 from app.models.audit import AuditLog
 from app.models.job import Job, ConnectorSync
+from app.models.conversation import Conversation, ConversationMessage
 
 __all__ = [
     "Base",
@@ -21,4 +22,6 @@ __all__ = [
     "AuditLog",
     "Job",
     "ConnectorSync",
+    "Conversation",
+    "ConversationMessage",
 ]
