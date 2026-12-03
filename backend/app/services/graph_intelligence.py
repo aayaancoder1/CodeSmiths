@@ -73,6 +73,7 @@ async def search_graph_evidence(db: AsyncSession, tenant_id: UUID, user_id: UUID
             "start_offset": chunk.start_offset,
             "end_offset": chunk.end_offset,
             "relationship": relation.predicate,
+            "source_entity": relation.source,
             "related_entity": relation.target,
             "supporting_quote": relation.quote,
             "version": version.version_number,

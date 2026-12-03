@@ -8,7 +8,7 @@ import os
 import logging
 from uuid import UUID
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.dependencies.auth import Identity, get_current_identity
@@ -398,6 +398,24 @@ async def get_stats(identity: Identity = Depends(get_current_identity)):
 
 
 @router.get("/graph")
-async def get_graph(identity: Identity = Depends(get_current_identity)):
-    raise HTTPException(status_code=503, detail="The live graph is unavailable until tenant-scoped traversal is implemented")
+async def get_graph(query: str = Query(default="", max_length=200), identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    from app.services.graph_intelligence import search_graph_evidence
+    try:
+        passages = await search_graph_evidence(db, identity.tenant.id, identity.user.id, query, limit=30)
+    except Exception:
+        logger.exception("Authorized graph lookup failed")
+        raise HTTPException(status_code=503, detail="The workspace graph is temporarily unavailable") from None
+    nodes = {}
+    edges = []
+    for passage in passages:
+        source, target = passage["source_entity"], passage["related_entity"]
+        nodes[source.casefold()] = {"id": source.casefold(), "label": source, "type": "entity"}
+        nodes[target.casefold()] = {"id": target.casefold(), "label": target, "type": "entity"}
+        edges.append({
+            "source": source.casefold(), "target": target.casefold(),
+            "relationship": passage["relationship"], "document_id": passage["document_id"],
+            "chunk_id": passage["chunk_id"], "quote": passage["supporting_quote"],
+            "version": passage["version"],
+        })
+    return {"nodes": list(nodes.values()), "edges": edges}
 
