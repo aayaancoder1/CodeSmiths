@@ -1,8 +1,25 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, FileText, Link2, Network } from 'lucide-react';
+import { useSession } from '../../context/SessionContext';
 
 export default function Login() {
+  const { account, notice, signIn } = useSession();
+  const navigate = useNavigate();
+  const [register, setRegister] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (event) => {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget);
+    setPending(true); setError('');
+    try {
+      await signIn({ email: data.get('email'), password: data.get('password'), ...(register ? { workspace_name: data.get('workspace_name') } : {}) }, register);
+      navigate('/documents');
+    } catch (cause) { setError(cause.message); }
+    finally { setPending(false); }
+  };
   return <>
     <section className="max-w-2xl">
       <p className="mb-5 text-sm font-semibold text-ui-accent">Knowledge, with its evidence attached.</p>
@@ -12,6 +29,18 @@ export default function Login() {
       <p className="mt-4 text-sm text-ui-text-secondary">Demo content is synthetic. No account or production data is used.</p>
     </section>
     <section id="about-demo" className="border-t border-ui-border pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" aria-labelledby="demo-heading">
+      <div className="mb-10 border-b border-ui-border pb-8">
+        <h2 className="font-serif text-2xl tracking-tight">{account ? 'Your workspace is open' : register ? 'Create a local workspace' : 'Sign in to your workspace'}</h2>
+        {account ? <Link to="/documents" className="mt-4 inline-flex min-h-11 items-center text-ui-accent">Continue to {account.workspace_name}<ArrowRight size={17}/></Link> : <form onSubmit={submit} className="mt-5 space-y-4">
+          {register && <label className="block text-sm font-medium">Workspace name<input name="workspace_name" required minLength={2} maxLength={255} autoComplete="organization" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>}
+          <label className="block text-sm font-medium">Email<input name="email" type="email" required autoComplete="username" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>
+          <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={register ? 12 : 1} maxLength={128} autoComplete={register ? 'new-password' : 'current-password'} aria-describedby="password-hint" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>
+          <p id="password-hint" className="text-sm leading-6 text-ui-text-secondary">{register ? 'Use at least 12 characters. ' : ''}Sign-in lasts for this page visit; refresh requires signing in again.</p>
+          {(error || notice) && <p role="alert" className="text-sm text-ui-danger">{error || notice}</p>}
+          <button disabled={pending} className="min-h-11 rounded-md bg-ui-accent px-5 text-sm font-semibold text-ui-accent-contrast disabled:opacity-50">{pending ? 'Connecting…' : register ? 'Create workspace' : 'Sign in'}</button>
+          <button type="button" disabled={pending} onClick={() => { setRegister(value => !value); setError(''); }} className="ml-3 min-h-11 text-sm text-ui-accent underline">{register ? 'Already have an account?' : 'Create an account'}</button>
+        </form>}
+      </div>
       <h2 id="demo-heading" className="font-serif text-2xl tracking-tight">A question is the beginning.</h2>
       <p className="mt-3 max-w-md leading-6 text-ui-text-secondary">Explore the existing product path and see where its supporting systems still need work.</p>
       <ol className="mt-8 space-y-0">
@@ -19,7 +48,7 @@ export default function Login() {
         <li className="flex gap-4 border-t border-ui-border py-5"><Link2 className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Ask, then inspect</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">See how an answer presents sources. Live generation needs backend services.</p></div></li>
         <li className="flex gap-4 border-y border-ui-border py-5"><Network className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Explore relationships</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">Open the graph explorer; unavailable data is labeled as unavailable.</p></div></li>
       </ol>
-      <p className="mt-6 text-sm leading-6 text-ui-text-secondary">Secure sign-in and workspace access are planned backend work. This entry does not claim authentication.</p>
+      <p className="mt-6 text-sm leading-6 text-ui-text-secondary">The guided demo stays separate from your signed-in document workspace.</p>
     </section>
   </>;
 }
