@@ -1,0 +1,75 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FileText, RefreshCw, Search, Upload, X } from 'lucide-react';
+import { workspaceApi } from '../../services/workspaceApi';
+
+export default function WorkspaceDocuments() {
+  const [documents, setDocuments] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadNote, setUploadNote] = useState('');
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState(null);
+  const [searching, setSearching] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const fileRef = useRef(null);
+  const active = useRef(true);
+  const searchRef = useRef(null);
+  const uploadRef = useRef(null);
+  const load = useCallback(async (signal, quiet = false) => {
+    if (!quiet) setLoading(true);
+    try {
+      const [docs, processing] = await Promise.all([workspaceApi.documents(signal), workspaceApi.jobs(signal)]);
+      if (signal?.aborted || !active.current) return;
+      setDocuments(docs); setJobs(processing); setError('');
+    } catch (cause) { if (cause.name !== 'AbortError' && active.current) setError(cause.message); }
+    finally { if (active.current && !signal?.aborted) setLoading(false); }
+  }, []);
+  useEffect(() => {
+    active.current = true;
+    const controller = new AbortController();
+    load(controller.signal);
+    const timer = setInterval(() => { if (!document.hidden) load(controller.signal, true); }, 5000);
+    return () => { active.current = false; controller.abort(); searchRef.current?.abort(); uploadRef.current?.abort(); clearInterval(timer); };
+  }, [load]);
+  const upload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file || uploading) return;
+    setError(''); setUploadNote('');
+    if (!/\.(pdf|txt|md)$/i.test(file.name) || file.size > 10 * 1024 * 1024 || file.size === 0) {
+      setError('Choose a non-empty PDF, TXT, or Markdown file up to 10 MB.'); event.target.value = ''; return;
+    }
+    const controller = new AbortController(); uploadRef.current = controller; setUploading(true);
+    try {
+      const result = await workspaceApi.upload(file, controller.signal);
+      if (!active.current) return;
+      setUploadNote(`“${result.title}” uploaded. Indexing is ${result.indexing_status || 'pending'}; upload alone does not mean it is searchable.`);
+      await load(controller.signal, true);
+    } catch (cause) { if (cause.name !== 'AbortError' && active.current) setError(cause.message); }
+    finally { if (active.current) { setUploading(false); if (fileRef.current) fileRef.current.value = ''; } }
+  };
+  const search = async (event) => {
+    event.preventDefault();
+    if (!query.trim() || searching) return;
+    searchRef.current?.abort(); const controller = new AbortController(); searchRef.current = controller;
+    setSearching(true); setError(''); setSelected(null);
+    try { const data = await workspaceApi.search(query.trim(), controller.signal); if (active.current) setResults(Array.isArray(data) ? data : data.results || []); }
+    catch (cause) { if (cause.name !== 'AbortError' && active.current) setError(cause.message); }
+    finally { if (active.current) setSearching(false); }
+  };
+  const jobFor = (id) => jobs.filter(job => job.document_id === id && job.job_type === 'document_index').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return <>
+    <div className="workspace-document-actions">
+      <div><label className="workspace-upload"><Upload size={17}/><span>{uploading ? 'Uploading…' : 'Upload document'}</span><input ref={fileRef} type="file" accept=".pdf,.txt,.md" onChange={upload} disabled={uploading} aria-label="Upload document" /></label><p>PDF, TXT, Markdown · up to 10 MB</p></div>
+      <button type="button" onClick={() => load()} disabled={loading} className="workspace-refresh"><RefreshCw size={16}/>Refresh</button>
+    </div>
+    {uploadNote && <p className="workspace-message" role="status">{uploadNote}</p>}
+    {error && <div className="workspace-message" role="alert"><strong>Request could not be completed</strong><p>{error}</p></div>}
+    <form onSubmit={search} className="workspace-source-search"><label htmlFor="source-query">Search source passages</label><div><input id="source-query" value={query} onChange={event => setQuery(event.target.value)} maxLength={2000} placeholder="Find evidence in your indexed documents" required/><button disabled={searching || !query.trim()}><Search size={16}/>{searching ? 'Searching…' : 'Search'}</button></div><p>Results include only documents you can access. Indexing must complete before a source appears.</p></form>
+    {results !== null && <section className="workspace-results" aria-label="Source search results"><div className="flex items-center justify-between gap-3"><h2>{results.length} source passages</h2><button onClick={() => setResults(null)} type="button">Clear results</button></div>{results.length === 0 ? <p>No matching passages. Try another phrase or check the document’s indexing status.</p> : results.map((result, index) => <article key={`${result.chunk_id}-${index}`}><h3><FileText size={16}/>{result.document_title || result.document_id}</h3><blockquote>{result.text}</blockquote><p>Characters {result.start_offset}–{result.end_offset} · Source passage, not a generated answer</p></article>)}</section>}
+    <div className="documents-layout"><section className="documents-list-section" aria-label="Workspace documents"><div className="documents-toolbar"><div><h2>Your documents</h2><p>Latest 100 accessible documents. Processing status refreshes every five seconds.</p></div></div>
+      {loading ? <p role="status">Loading documents…</p> : documents.length === 0 ? <div className="documents-no-results">No documents yet. Upload a file to start building your knowledge library.</div> : <div className="documents-table-wrap"><table className="documents-table"><thead><tr><th>Document</th><th>Version</th><th>Indexing</th><th>Updated</th></tr></thead><tbody>{documents.map(doc => <tr key={doc.id}><td><button type="button" onClick={() => setSelected(doc)}><FileText size={17}/>{doc.title}</button></td><td>{doc.current_version}</td><td>{jobFor(doc.id)?.status || 'Status unavailable'}</td><td>{new Date(doc.updated_at).toLocaleDateString()}</td></tr>)}</tbody></table></div>}
+    </section>{selected && <aside className="documents-detail" aria-label="Document details"><div className="documents-detail-top"><strong>Document details</strong><button type="button" onClick={() => setSelected(null)} aria-label="Close document details"><X size={18}/></button></div><h2>{selected.title}</h2><dl><div><dt>Original file</dt><dd>{selected.original_filename || 'Unavailable'}</dd></div><div><dt>Version</dt><dd>{selected.current_version}</dd></div><div><dt>Indexing</dt><dd>{jobFor(selected.id)?.status || 'Status unavailable'}</dd></div></dl>{jobFor(selected.id)?.error_message && <p role="status">{jobFor(selected.id).error_message}</p>}<p>Use source search to inspect indexed passages. A processing status alone does not verify an answer.</p></aside>}</div>
+  </>;
+}

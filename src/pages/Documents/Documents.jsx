@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownUp, FileText, FolderOpen, Info, Search, ShieldAlert, X } from 'lucide-react';
 import './Documents.css';
+import { useSession } from '../../context/SessionContext';
+import WorkspaceDocuments from './WorkspaceDocuments';
 
 const samples = [
   { id: 'sample-incident-response', title: 'Incident response handbook', type: 'Guide', owner: 'Operations', updated: '2026-09-12', summary: 'Example of a team runbook that could be indexed for questions about incidents.' },
@@ -10,11 +12,14 @@ const samples = [
 ];
 
 export default function Documents() {
+  const { account } = useSession();
   const [showSamples, setShowSamples] = useState(false);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('title');
   const [selected, setSelected] = useState(null);
   const rows = useMemo(() => showSamples ? samples.filter((item) => `${item.title} ${item.type} ${item.owner}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => sort === 'recent' ? b.updated.localeCompare(a.updated) : a.title.localeCompare(b.title)) : [], [showSamples, query, sort]);
+
+  if (account) return <div className="documents-page"><header className="documents-header"><div><h1>Documents</h1><p>Upload, process, and search the sources in {account.workspace_name}.</p></div><span className="documents-mode">Signed-in workspace</span></header><WorkspaceDocuments /></div>;
 
   return <div className="documents-page">
     <header className="documents-header"><div><div className="documents-eyebrow">KNOWLEDGE / LIBRARY</div><h1>Documents</h1><p>Find and inspect the material behind your organization’s knowledge.</p></div><span className="documents-mode">{showSamples ? 'Sample library' : 'Live workspace'}</span></header>
