@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.dependencies.auth import Identity, get_current_identity
 from app.db.session import get_db_session
+from app.services.grounded_answer import ModelUnavailable, answer_question
 
 logger = logging.getLogger(__name__)
 
@@ -381,8 +382,14 @@ async def search_sources(request: SecureAskRequest, identity: Identity = Depends
 
 
 @router.post("/ask")
-async def ask(_: SecureAskRequest, identity: Identity = Depends(get_current_identity)):
-    raise HTTPException(status_code=503, detail="Knowledge retrieval is unavailable until document ACL and tenant-scoped indexes are enforced")
+async def ask(request: SecureAskRequest, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    try:
+        return await answer_question(db, identity.tenant.id, identity.user.id, request.query)
+    except ModelUnavailable:
+        raise HTTPException(status_code=503, detail="Answer generation is unavailable. You can still inspect matching sources.") from None
+    except Exception:
+        logger.exception("Grounded answer failed")
+        raise HTTPException(status_code=503, detail="Answer generation is temporarily unavailable") from None
 
 
 @router.get("/stats")
