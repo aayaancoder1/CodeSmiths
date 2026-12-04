@@ -1,38 +1,13 @@
-# Phase 4 frontend integration verification
+# Phase 4 frontend verification
 
-## Implemented
+The real workspace now uses bearer authentication, server-owned documents and conversations, live source search, provenance-bearing graph topology, document version preview/replacement, indexing status and retry, workspace invitations and membership, document ACL management, owner audit access, and an honest overview. Demo data remains clearly separate. Tokens are held in memory, so a full refresh requires sign-in again.
 
-- Local registration/sign-in using the real bearer API contract. Token is memory-only and never persisted to local/session storage; refresh requires sign-in again.
-- Signed-in identity and workspace name in navigation. Private document/Ask components unmount on sign-out or authentication expiry.
-- Document catalog and multipart PDF/TXT/Markdown upload with 10 MB client validation (server remains authoritative). Upload confirmation explicitly distinguishes pending indexing from searchable readiness.
-- Five-second job-status refresh while the document page is visible; latest 100 document/job records labeled accurately.
-- ACL-scoped source search with original passages and character offsets.
-- Owner-private saved conversations, new inquiry creation, ordered history, load-more messages, confirmed deletion, and message creation through server generation.
-- Network retry reuses the same request UUID to prevent duplicate message pairs. Private data is not sent to the public demo.
-- Evidence inspector shows exact quote, containing passage and offsets; explains that textual quote matching is not independent claim verification. Keyboard focus containment, Escape dismissal and trigger-focus restoration.
+`npm run lint` and `npm run build -- --outDir audit/phase4/build` pass. The build reports a stale Browserslist dataset advisory. The project is JavaScript and has no separate type-check script.
 
-## Verification
+`verify-frontend.mjs` and `verify-chat.mjs` pass with mocked API fixtures at 1440, 768, 390 and 320 px in light and dark themes. They check upload/search/auth UI, saved conversation retry, citation inspection, Escape and focus restoration, and horizontal overflow. The matching screenshots in `screenshots/` are **mocked-contract captures**.
 
-`npm run lint`: pass. `npm run build -- --outDir audit/phase4/build`: pass; only stale Browserslist dataset advisory.
+`verify-live-frontend.mjs` passes against isolated PostgreSQL, Redis, Qdrant, Neo4j, API and worker. It registers a synthetic owner, progresses through onboarding, checks no-evidence abstention, uploads and indexes files, searches a passage, inspects a graph relationship and quote, replaces a document and views version history, receives the truthful no-key answer failure, restores saved history after sign-out/sign-in, checks overview and deletion hiding. `verify-membership.mjs` passes owner invitation, member join, document read grant, read-only preview without replace/delete, and revocation. Actual rendered captures have the `live-` prefix.
 
-`node audit/phase4/verify-frontend.mjs`: pass using **mocked API contracts**, not live backend. Checks bearer propagation, upload pending state, source passage display, sign-out clearing private content, and horizontal overflow.
+Impeccable critique led to explicit real/demo separation, passage inspection instead of bare source IDs, and removal of misleading integration states. Emil Kowalski interaction review led to fast feedback, focus containment, Escape dismissal, focus return, and restrained transitions. A live graph capture revealed an invalid accent token; it was corrected and rechecked. Desktop and mobile onboarding, overview, history, member and permission states were visually inspected.
 
-`node audit/phase4/verify-chat.mjs`: pass using **mocked API contracts**. Checks create, failed message response, same-ID retry, grounded citation inspector, confirmed deletion, and Escape focus restoration.
-
-Both suites capture light/dark at 1440, 768, 390 and 320 px under `audit/phase4/screenshots`. Desktop and mobile captures visually inspected. Chromium executable required an unsandboxed launch; a Vite server outside sandbox networking was needed for browser reachability. Public server bound only to loopback. Tests use synthetic fixtures.
-
-## Design review (Impeccable + Emil Kowalski)
-
-| Before | After | Why |
-| --- | --- | --- |
-| Demo entry only; no account action | Labeled sign-in/create-workspace form, preserving editorial identity | Makes real access explicit without implying demo authentication |
-| Upload and live catalog unavailable | Real server upload, pending/failed/completed job states and passage search | Separates upload acceptance from indexing readiness |
-| Inquiries disappear on page leave | Server-owned saved inquiries with truthful persistence copy | Aligns UI promise with actual storage |
-| Source IDs alone | Quote and containing passage inspector | Makes evidence inspectable and states verification limits |
-| Drawer without complete keyboard handling | Focus containment, Escape, return focus | Preserves keyboard workflow and reduces invisible interaction errors |
-
-## Remaining limitations
-
-`node audit/phase4/verify-live-frontend.mjs` passed against the isolated PostgreSQL, Redis, Qdrant, Neo4j, API and worker stack. It registered a synthetic account, confirmed an evidence-free abstention, uploaded two source files, observed completed indexing, searched a real passage, inspected an extracted Atlas → Apollo relationship with its source quote, received an honest 503 when asking a source-backed question without a model key, and recovered saved history after sign-out and sign-in. Actual rendered screenshots are `live-documents.png`, `live-graph.png`, and `live-conversation.png` in `screenshots/`.
-
-Live Gemini generation remains unverified because no local test API key is configured. The catalog and conversation index show bounded latest records; full catalog pagination and conversation-index pagination are not implemented (message pagination is). Memory-only authentication intentionally requires sign-in after full refresh.
+Live model output, semantic claim entailment, and adversarial prompt-injection behavior remain unverified without an external test key. Catalog and conversation lists return bounded latest records; full pagination is not implemented. See `KNOWN_LIMITATIONS.md`.

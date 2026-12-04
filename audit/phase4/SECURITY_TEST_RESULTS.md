@@ -1,0 +1,5 @@
+# Security test results
+
+The local synthetic checks covered forged tenant headers; revoked sessions; owner-only membership, invitations and audit access; one-use, expiring, email-bound invitation acceptance; case-insensitive account uniqueness; cross-workspace document, job, source and graph denial; document read grants and revocation; member read-only behavior; and stale index cleanup after replacement/deletion. `membership_http_smoke.py`, `document_version_http_smoke.py`, `auth_http_smoke.py`, `indexing_http_smoke.py`, and the matching `test_*` files under `tests/` are the reproducible evidence. `verify-membership.mjs` covered the rendered grant/revoke journey.
+
+The full backend suite passed **106 tests** with four warnings. These are local regressions, not a penetration test. No live model prompt-injection test, external authorization review, secret-management review, or production deployment assessment was completed. The connector sync endpoint remains disabled because the old request-supplied configuration path lacks safe credential custody.
