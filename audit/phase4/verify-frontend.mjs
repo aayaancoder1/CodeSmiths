@@ -17,7 +17,7 @@ await page.route('**/api/backend/**', async route=>{
  return route.fulfill({json:body});
 });
 await page.goto('http://127.0.0.1:43179/login');
-await page.getByLabel('Email',{exact:true}).fill('test@example.com');
+for (const theme of ['light','dark']) { await page.evaluate(t=>{document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');},theme); for(const width of [1440,768,390,320]) {await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);await page.screenshot({path:'audit/phase4/screenshots/login-'+theme+'-'+width+'.png',fullPage:true});}} await page.setViewportSize({width:1440,height:1000}); await page.getByLabel('Email',{exact:true}).fill('test@example.com');
 await page.getByLabel('Password',{exact:true}).fill('test password long');
 await page.getByRole('button',{name:'Sign in',exact:true}).click();
 await page.getByRole('button',{name:'Incident guide'}).waitFor();
@@ -27,7 +27,7 @@ await page.getByRole('status').filter({hasText:'Indexing is pending'}).waitFor()
 await page.getByLabel('Search source passages',{exact:true}).fill('recovery');
 await page.getByRole('button',{name:'Search',exact:true}).click();
 await page.getByText('The recovery owner is Operations.').waitFor();
-await page.screenshot({path:'audit/phase4/screenshots/workspace-documents-light.png',fullPage:true});
+for (const theme of ['light','dark']) {await page.getByLabel('Theme preference').selectOption(theme);for(const width of [1440,768,390,320]) {await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);await page.screenshot({path:'audit/phase4/screenshots/documents-'+theme+'-'+width+'.png',fullPage:true});}}
 await page.getByLabel('Theme preference').selectOption('dark');
 await page.setViewportSize({width:390,height:900});
 await page.screenshot({path:'audit/phase4/screenshots/workspace-documents-dark-mobile.png',fullPage:true});
