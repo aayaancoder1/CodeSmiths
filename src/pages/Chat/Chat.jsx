@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronRight, Copy, FileText, Loader2, MessageSquarePlus, RotateCcw, Send, X } from 'lucide-react';
 import { chatService } from '../../services/chatService';
 import './Chat.css';
+import { useSession } from '../../context/SessionContext';
+import WorkspaceChat from './WorkspaceChat';
+import { Link } from 'react-router-dom';
 
 const examples = [
   'Which documents describe our incident response process?',
@@ -24,6 +27,11 @@ function Answer({ response, onSource }) {
 }
 
 export default function Chat() {
+  const { account } = useSession();
+  return account ? <WorkspaceChat /> : <DemoChat />;
+}
+
+function DemoChat() {
   const [conversations, setConversations] = useState(() => [{ id: makeId(), title: 'New inquiry', messages: [] }]);
   const [activeId, setActiveId] = useState(null);
   const [input, setInput] = useState('');
@@ -76,15 +84,16 @@ export default function Chat() {
       <div className="ask-history-list">{conversations.map((item) => <button type="button" key={item.id} className={`ask-history-item ${item.id === conversation?.id ? 'is-active' : ''}`} onClick={() => { requestRef.current?.abort(); setPending(false); setActiveId(item.id); setError(''); setSelectedSource(null); setInspectorOpen(false); }}>{item.title}</button>)}</div>
     </aside>
     <div className="ask-main">
-      <header className="ask-header"><div><div className="ask-eyebrow">KNOWLEDGE / ASK</div><h1>Explore your knowledge</h1><p>Ask the connected knowledge service and inspect the references it returns.</p></div><button className="ask-new-mobile" type="button" onClick={newConversation}><MessageSquarePlus size={17} /> New</button></header>
+      <header className="ask-header"><div><div className="ask-eyebrow">KNOWLEDGE / ASK</div><h1>Explore your knowledge</h1><p>Explore the inquiry interface. Sign in to query your own sources.</p></div><button className="ask-new-mobile" type="button" onClick={newConversation}><MessageSquarePlus size={17} /> New</button></header>
+      <p className="mx-6 mt-4 text-sm text-ui-text-secondary">Public demo · no documents are queried. <Link to="/login" className="text-ui-accent underline">Sign in to ask your workspace</Link>.</p>
       <div className="ask-thread" role="log" aria-label="Current inquiry" aria-live="polite">
-        {!conversation?.messages.length && <div className="ask-empty"><span className="ask-empty-symbol"><BookOpen size={26} strokeWidth={1.6} /></span><h2>Start with a question</h2><p>Responses come from the existing Ask API. Its source references identify documents, but currently do not include passages for verification.</p><div className="ask-example-list">{examples.map((example) => <button type="button" key={example} onClick={() => { setInput(example); inputRef.current?.focus(); }}><span>{example}</span><ArrowRight size={17} /></button>)}</div></div>}
+        {!conversation?.messages.length && <div className="ask-empty"><span className="ask-empty-symbol"><BookOpen size={26} strokeWidth={1.6} /></span><h2>Start with a question</h2><p>This public demo does not generate answers or access documents. Sign in to create saved inquiries with inspectable source passages.</p><div className="ask-example-list">{examples.map((example) => <button type="button" key={example} onClick={() => { setInput(example); inputRef.current?.focus(); }}><span>{example}</span><ArrowRight size={17} /></button>)}</div></div>}
         {conversation?.messages.map((message) => message.role === 'user' ? <div className="ask-turn ask-user-turn" key={message.id}><span className="ask-turn-label">You asked</span><p>{message.text}</p></div> : <div className="ask-turn" key={message.id}><Answer response={message.response} onSource={selectSource} /></div>)}
         {pending && <div className="ask-processing" role="status"><Loader2 size={17} className="ask-spinner" /> Waiting for the knowledge service…</div>}
         {error && <div className="ask-error" role="alert"><strong>Answer unavailable</strong><p>{error}</p><button type="button" onClick={() => send(null, lastQuestion)} disabled={pending || !lastQuestion}><RotateCcw size={15} /> Retry question</button></div>}
         <div ref={endRef} />
       </div>
-      <div className="ask-compose-wrap"><form className="ask-compose" onSubmit={send}><label htmlFor="ask-input">Ask a question</label><div className="ask-compose-row"><textarea id="ask-input" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }} maxLength={2000} rows={2} placeholder="What would you like to understand?" disabled={pending} /><button type="submit" disabled={!input.trim() || pending} aria-label="Send question"><Send size={18} /></button></div><div className="ask-compose-footer"><span>Enter to ask · Shift+Enter for a new line</span><span>{input.length}/2000</span></div></form><p className="ask-safety-note">Experimental local workspace. Do not enter private organizational data until access controls are repaired.</p></div>
+      <div className="ask-compose-wrap"><form className="ask-compose" onSubmit={send}><label htmlFor="ask-input">Ask a question</label><div className="ask-compose-row"><textarea id="ask-input" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }} maxLength={2000} rows={2} placeholder="What would you like to understand?" disabled={pending} /><button type="submit" disabled={!input.trim() || pending} aria-label="Send question"><Send size={18} /></button></div><div className="ask-compose-footer"><span>Enter to ask · Shift+Enter for a new line</span><span>{input.length}/2000</span></div></form><p className="ask-safety-note">Public demonstration only. Sign in before entering questions about your documents.</p></div>
     </div>
     {inspectorOpen && <div className="ask-inspector-backdrop" onClick={() => setInspectorOpen(false)} />}
     <aside className={`ask-inspector ${inspectorOpen ? 'is-open' : ''}`} aria-label="Source inspector" aria-hidden={!inspectorOpen}>
@@ -93,3 +102,4 @@ export default function Chat() {
     </aside>
   </div>;
 }
+
