@@ -42,6 +42,7 @@ class AccountResponse(BaseModel):
     email: EmailStr
     workspace_id: str
     workspace_name: str
+    is_owner: bool
 
 
 class InvitationInput(BaseModel):
@@ -122,6 +123,7 @@ async def me(identity: Identity = Depends(get_current_identity)):
     return AccountResponse(
         user_id=str(identity.user.id), email=identity.user.email,
         workspace_id=str(identity.tenant.id), workspace_name=identity.tenant.name,
+        is_owner=any(role.tenant_id == identity.tenant.id and "admin:all" in role.scopes for role in identity.user.roles),
     )
 
 

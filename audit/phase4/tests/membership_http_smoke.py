@@ -28,7 +28,10 @@ with httpx.Client(base_url="http://127.0.0.1:18002", timeout=30) as client:
     assert client.get("/auth/members", headers=member_headers).status_code == 403
     assert client.post("/auth/invitations", headers=member_headers, json={"email": f"third-{suffix}@example.com"}).status_code == 403
     assert client.get("/audit", headers=member_headers).status_code == 403
-    assert client.get("/auth/me", headers=member_headers).json()["workspace_id"] == client.get("/auth/me", headers=owner_headers).json()["workspace_id"]
+    member_profile = client.get("/auth/me", headers=member_headers).json()
+    owner_profile = client.get("/auth/me", headers=owner_headers).json()
+    assert member_profile["workspace_id"] == owner_profile["workspace_id"]
+    assert member_profile["is_owner"] is False and owner_profile["is_owner"] is True
     duplicate = client.post("/auth/register", json={"email": member_email.upper(), "password": token_urlsafe(24), "workspace_name": f"Duplicate fixture {suffix}"})
     assert duplicate.status_code == 409, duplicate.text
     assert client.post("/auth/invitations", headers=owner_headers, json={"email": member_email}).status_code == 409
