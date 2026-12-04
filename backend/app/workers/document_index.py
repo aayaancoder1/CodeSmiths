@@ -44,7 +44,12 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
 
 async def run_forever() -> None:
     while True:
-        worked = await run_once()
+        try:
+            worked = await run_once()
+        except Exception:
+            logger.exception("Document worker could not claim or finish a job; retrying")
+            await asyncio.sleep(2)
+            continue
         if not worked:
             await asyncio.sleep(2)
 
