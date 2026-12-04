@@ -52,6 +52,23 @@ def delete_document_vectors(client: QdrantClient, job: Job) -> None:
     )
 
 
+def delete_stale_document_vectors(client: QdrantClient, job: Job) -> None:
+    """Retire prior version points after the replacement version was indexed."""
+    if job.version <= 1 or not client.collection_exists(COLLECTION):
+        return
+    client.delete(
+        collection_name=COLLECTION,
+        points_selector=models.FilterSelector(filter=models.Filter(
+            must=[
+                models.FieldCondition(key="tenant_id", match=models.MatchValue(value=str(job.tenant_id))),
+                models.FieldCondition(key="document_id", match=models.MatchValue(value=str(job.document_id))),
+            ],
+            must_not=[models.FieldCondition(key="version", match=models.MatchValue(value=job.version))],
+        )),
+        wait=True,
+    )
+
+
 async def load_indexable_chunks(db: AsyncSession, job: Job) -> list[Chunk]:
     """Reject a stale or cross-tenant job before any vector write."""
     row = (await db.execute(

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from app.db.session import async_session_maker
 from app.services.job_queue import claim_document_job, finish_document_job
-from app.services.vector_index import delete_document_vectors, index_chunks, load_indexable_chunks, local_index_clients, local_qdrant_client
+from app.services.vector_index import delete_document_vectors, delete_stale_document_vectors, index_chunks, load_indexable_chunks, local_index_clients, local_qdrant_client
 from app.graph.provenance import delete_job_graph, index_job_graph
 
 logger = logging.getLogger(__name__)
@@ -31,6 +31,7 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
                 client, embedder = await asyncio.to_thread(local_index_clients)
                 await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
                 await asyncio.to_thread(index_job_graph, job, chunks)
+                await asyncio.to_thread(delete_stale_document_vectors, client, job)
             await finish_document_job(db, job_id)
             await db.commit()
         except Exception:
