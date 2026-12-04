@@ -39,4 +39,5 @@ class ConversationMessage(Base, PrimaryKeyUUIDMixin, TenantIsolationMixin, Times
     content: Mapped[str] = mapped_column(Text, nullable=False)
     citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
     answer_status: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    telemetry: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
 
