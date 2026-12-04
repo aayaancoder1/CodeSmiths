@@ -35,5 +35,7 @@ export const workspaceApi = {
   replace: (id, file, signal) => { const body = new FormData(); body.append('file', file); return workspaceRequest(`/documents/${encodeURIComponent(id)}/versions`, { method: 'POST', body, signal }); },
   versions: (id, signal) => workspaceRequest(`/documents/${encodeURIComponent(id)}/versions`, { signal }),
   preview: (id, signal) => workspaceRequest(`/documents/${encodeURIComponent(id)}/preview`, { signal }),
+  canEdit: (id, signal) => workspaceRequest('/permissions/check', { method: 'POST', body: { document_id: id, required_level: 'write' }, signal }),
+  remove: (id) => workspaceRequest(`/documents/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   search: (query, signal) => workspaceRequest('/api/search', { method: 'POST', body: { query }, signal }),
 };
