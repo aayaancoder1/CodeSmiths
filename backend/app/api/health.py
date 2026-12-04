@@ -19,21 +19,21 @@ async def readiness_check(db: AsyncSession = Depends(get_db_session)):
     # 1. Test Database connection
     try:
         await db.execute(select(1))
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Database connection failed: {str(e)}"
-        )
+            detail="Database unavailable"
+        ) from None
 
     # 2. Test Redis connection
     try:
         publisher = RedisEventPublisher()
         client = publisher._get_client()
         client.ping()
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Redis connectivity failed: {str(e)}"
-        )
+            detail="Redis unavailable"
+        ) from None
 
     return {"status": "ready"}
