@@ -2,7 +2,7 @@ name: codesmiths-phase4-local
 
 services:
   postgres:
-    image: postgres:16
+    image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
     environment:
       POSTGRES_USER: codesmiths_test
       POSTGRES_PASSWORD: ${P4_POSTGRES_PASSWORD:?Generate local .env first}
@@ -18,7 +18,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     environment:
       P4_REDIS_PASSWORD: ${P4_REDIS_PASSWORD:?Generate local .env first}
     command: [sh, -c, 'exec redis-server --requirepass "$${P4_REDIS_PASSWORD}" --appendonly yes']
@@ -33,14 +33,14 @@ services:
       retries: 20
 
   qdrant:
-    image: qdrant/qdrant:v1.15.5
+    image: qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863
     ports:
       - 127.0.0.1:16333:6333
     volumes:
       - qdrant:/qdrant/storage
 
   neo4j:
-    image: neo4j:5.26-community
+    image: neo4j:5.26-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
     environment:
       NEO4J_AUTH: neo4j/${P4_NEO4J_PASSWORD:?Generate local .env first}
     ports:
