@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -82,8 +82,17 @@ async def create_session(db: AsyncSession, user: User) -> TokenResponse:
     return TokenResponse(access_token=issue_token(user.id, session.id, expires_at), expires_at=expires_at)
 
 
+def set_session_cookie(response: Response, token: TokenResponse) -> None:
+    response.set_cookie(
+        "codesmiths_session", token.access_token,
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        httponly=True, secure=settings.ENVIRONMENT == "production",
+        samesite="strict", path="/",
+    )
+
+
 @router.post("/register", response_model=TokenResponse, status_code=201)
-async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db_session)):
+async def register(body: RegisterRequest, http_response: Response, db: AsyncSession = Depends(get_db_session)):
     email = str(body.email).lower()
     name = body.workspace_name.strip()
     if len(name) < 2:
@@ -97,16 +106,17 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db_sess
         user = User(tenant_id=tenant.id, email=email, password_hash=password_hash, roles=[owner])
         db.add(user)
         await db.flush()
-        response = await create_session(db, user)
+        token_response = await create_session(db, user)
         await db.commit()
-        return response
+        set_session_cookie(http_response, token_response)
+        return token_response
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="Account or workspace already exists") from None
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(body: LoginRequest, request: Request, db: AsyncSession = Depends(get_db_session)):
+async def login(body: LoginRequest, request: Request, http_response: Response, db: AsyncSession = Depends(get_db_session)):
     await limit_login_attempts(request, str(body.email))
     result = await db.execute(
         select(User).join(Tenant, Tenant.id == User.tenant_id)
@@ -116,9 +126,10 @@ async def login(body: LoginRequest, request: Request, db: AsyncSession = Depends
     if not user or not await run_in_threadpool(verify_password, body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     await clear_login_attempts(request, str(body.email))
-    response = await create_session(db, user)
+    token_response = await create_session(db, user)
     await db.commit()
-    return response
+    set_session_cookie(http_response, token_response)
+    return token_response
 
 
 @router.get("/me", response_model=AccountResponse)
@@ -131,9 +142,10 @@ async def me(identity: Identity = Depends(get_current_identity)):
 
 
 @router.post("/logout", status_code=204)
-async def logout(identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+async def logout(http_response: Response, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
     identity.session.revoked_at = datetime.now(UTC)
     await db.commit()
+    http_response.delete_cookie("codesmiths_session", path="/")
 
 
 @router.post("/invitations", response_model=InvitationResponse, status_code=201)
@@ -150,7 +162,7 @@ async def create_invitation(body: InvitationInput, identity: Identity = Depends(
 
 
 @router.post("/accept-invitation", response_model=TokenResponse, status_code=201)
-async def accept_invitation(body: AcceptInvitationInput, db: AsyncSession = Depends(get_db_session)):
+async def accept_invitation(body: AcceptInvitationInput, http_response: Response, db: AsyncSession = Depends(get_db_session)):
     email = str(body.email).lower()
     digest = sha256(body.invitation_code.encode()).hexdigest()
     invitation = (await db.execute(select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == digest).with_for_update())).scalar_one_or_none()
@@ -169,9 +181,10 @@ async def accept_invitation(body: AcceptInvitationInput, db: AsyncSession = Depe
     invitation.used_at = datetime.now(UTC)
     try:
         await db.flush()
-        response = await create_session(db, user)
+        token_response = await create_session(db, user)
         await db.commit()
-        return response
+        set_session_cookie(http_response, token_response)
+        return token_response
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="An account already uses this email") from None
