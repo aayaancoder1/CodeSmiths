@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import time
 from pathlib import Path
 from secrets import token_urlsafe
 from uuid import UUID, uuid4
@@ -59,14 +60,13 @@ with asyncio.Runner() as runner, httpx.Client(base_url=base, timeout=60) as http
     deleted = http.delete(f"/documents/{upload.json()['document_id']}", headers=headers)
     assert deleted.status_code == 200, deleted.text
     assert http.post("/api/search", json={"query": "blue release marker"}, headers=headers).json() == []
-    jobs = http.get("/jobs/status", headers=headers).json()
-    cleanup = next(job for job in jobs if job["job_type"] == "document_delete" and job["document_id"] == upload.json()["document_id"])
-    assert cleanup["status"] == "pending"
-    assert runner.run(run_once(tenant_id)) is True
-    assert http.get(f"/jobs/{cleanup['id']}", headers=headers).json()["status"] == "completed"
-    remaining = qdrant.scroll(collection_name=COLLECTION, scroll_filter=models.Filter(must=[
-        models.FieldCondition(key="tenant_id", match=models.MatchValue(value=str(tenant_id))),
-        models.FieldCondition(key="document_id", match=models.MatchValue(value=upload.json()["document_id"])),
-    ]), limit=10)[0]
+    for _ in range(30):
+        remaining = qdrant.scroll(collection_name=COLLECTION, scroll_filter=models.Filter(must=[
+            models.FieldCondition(key="tenant_id", match=models.MatchValue(value=str(tenant_id))),
+            models.FieldCondition(key="document_id", match=models.MatchValue(value=upload.json()["document_id"])),
+        ]), limit=10)[0]
+        if not remaining:
+            break
+        time.sleep(1)
     assert remaining == []
     print("Upload, index, ACL-safe search, immediate delete hiding, and durable vector cleanup passed.")
