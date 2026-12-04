@@ -20,6 +20,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 from app.permissions.engine import PermissionEngine, PERMISSION_LEVELS
 from app.core.exceptions import PermissionDeniedError
+from app.core.context import set_current_tenant_id
+
+TEST_TENANT_ID = uuid.UUID('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')
+
+
+@pytest.fixture(autouse=True)
+def tenant_context():
+    set_current_tenant_id(TEST_TENANT_ID)
+    yield
+    set_current_tenant_id(None)
 
 
 def make_permission(level: str, user_id: uuid.UUID | None = None, group_id: uuid.UUID | None = None):
@@ -36,6 +46,8 @@ def make_user(is_active: bool = True, roles=None):
     user = MagicMock()
     user.is_active = is_active
     user.roles = roles or []
+    for role in user.roles:
+        role.tenant_id = TEST_TENANT_ID
     return user
 
 
@@ -215,7 +227,7 @@ class TestPermissionEngineAccess:
         user = make_user(is_active=False, roles=[MagicMock(scopes=["admin:all"])])
 
         result_mock = MagicMock()
-        result_mock.scalars.return_value.first.return_value = user
+        result_mock.scalars.return_value.first.return_value = None
         mock_db.execute.return_value = result_mock
 
         mock_perm_repo.get_user_group_ids.return_value = []
