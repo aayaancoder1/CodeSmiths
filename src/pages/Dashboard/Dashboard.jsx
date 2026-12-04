@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileSearch, Files, Network, RefreshCw } from 'lucide-react';
 import { dashboardService } from '../../services/dashboardService';
+import { useSession } from '../../context/SessionContext';
 
 const paths = [
   { to: '/chat', icon: FileSearch, title: 'Ask a question', description: 'Explore an incident and inspect the evidence returned with an answer.' },
@@ -10,6 +11,12 @@ const paths = [
 ];
 
 export default function Dashboard() {
+  const { account } = useSession();
+  if (account) return <section className="max-w-3xl"><h1 className="font-serif text-4xl tracking-tight">{account.workspace_name}</h1><p className="mt-4 text-base leading-7 text-ui-text-secondary">Build your knowledge library, inspect source passages, and keep inquiries with their supporting evidence.</p><div className="mt-8 divide-y divide-ui-border border-y border-ui-border">{paths.map(({ to, icon: Icon, title }) => <Link key={to} to={to} className="flex min-h-20 items-center gap-4 py-5 text-ui-text-primary"><Icon size={22} className="text-ui-accent"/><span className="flex-1 font-semibold">{title}</span><ArrowRight size={18}/></Link>)}</div><p className="mt-6 text-sm leading-6 text-ui-text-secondary">Indexing status is available in Documents. Answer generation depends on the configured model service; source search works independently.</p></section>;
+  return <DemoDashboard />;
+}
+
+function DemoDashboard() {
   const [snapshot, setSnapshot] = useState({ status: 'loading', data: null });
   const load = useCallback(async () => {
     setSnapshot({ status: 'loading', data: null });

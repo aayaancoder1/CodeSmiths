@@ -8,18 +8,7 @@ export const dashboardService = {
    * @returns {Promise<any>}
    */
   async getOverviewMetrics() {
-    const res = await fetch('/api/stats');
-    if (!res.ok) {
-      throw new Error(`Stats endpoint failed: ${res.status}`);
-    }
-    const data = await res.json();
-    return {
-      indexedNodes: data.nodes_count.toLocaleString(),
-      queriesCount: data.relationships_count.toLocaleString(), // represents relationships
-      latency: data.embedding_model, // display embedding model instead of hardcoded latency
-      connectedCount: data.status,
-      raw: data
-    };
+    throw new Error('Live statistics are not available in the public demo.');
   },
 
   /**
