@@ -1,5 +1,6 @@
 .env
 node_modules/
+dist/
 audit/phase1/runtime/
 audit/phase1/model-cache/
 audit/phase1/tooling/
