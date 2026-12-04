@@ -27,6 +27,12 @@ Complexity: S (days), M (roughly a week), L (multiple weeks). These are proposal
 
 Security containment is prerequisite to any public preview. Never run `test_graph_rag.py` against a shared Neo4j database: it executes a global delete.
 
+## Phase 4 progress — 4 December 2026
+
+The original table records the Phase 1 plan. Local Phase 4 work now covers authenticated identity, owner/member invitations, document ACLs, bounded upload, durable lease-based indexing, local embeddings, tenant-filtered vector retrieval, provenance-bearing graph relations, document replacement/versions/deletion, persisted inquiries, exact-quote citation validation, and real frontend workflows. The isolated stack and 106-test suite pass; live browser upload/search/graph/member journeys pass. Details: `../phase4/IMPLEMENTATION_REPORT.md` and `../phase4/TEST_RESULTS.md`.
+
+The Phase 4 AI acceptance criterion is **partial**: no external test Gemini key was available, so live generated answers, citation precision and model-mediated prompt-injection resistance were not verified. Graph retrieval did not improve recall in the small synthetic evaluation. Keep this open before production claims. Phase 5 retains CI, deployment, TLS/secrets, backups, observability, rate limits, load tests, independent security review and broader AI evaluation. No Phase 5 implementation has begun.
+
 ## Phase 3 closure — 2 December 2026
 
 Completed frontend work: persistent light/dark/system theme, brand and entry, guided synthetic onboarding, responsive navigation, truthful overview, Ask/error/source-ID inspection, labeled synthetic Documents and Graph explorers, accessible mobile drawer, and corrected architecture copy. Evidence: `audit/phase3/IMPLEMENTATION_REPORT.md`, `UX_REVIEW.md`, `TEST_RESULTS.md` and screenshots. Build, lint, 98-screen capture and mobile axe checks pass.
