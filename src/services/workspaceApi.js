@@ -31,5 +31,8 @@ export const workspaceApi = {
   jobs: (signal) => workspaceRequest('/jobs/status?limit=100', { signal }),
   job: (id, signal) => workspaceRequest(`/jobs/${encodeURIComponent(id)}`, { signal }),
   upload: (file, signal) => { const body = new FormData(); body.append('file', file); return workspaceRequest('/documents/upload', { method: 'POST', body, signal }); },
+  replace: (id, file, signal) => { const body = new FormData(); body.append('file', file); return workspaceRequest(`/documents/${encodeURIComponent(id)}/versions`, { method: 'POST', body, signal }); },
+  versions: (id, signal) => workspaceRequest(`/documents/${encodeURIComponent(id)}/versions`, { signal }),
+  preview: (id, signal) => workspaceRequest(`/documents/${encodeURIComponent(id)}/preview`, { signal }),
   search: (query, signal) => workspaceRequest('/api/search', { method: 'POST', body: { query }, signal }),
 };
