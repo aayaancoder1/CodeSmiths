@@ -23,6 +23,14 @@ await page.getByRole('cell',{name:'completed',exact:true}).waitFor({timeout:9000
 await page.getByLabel('Search source passages',{exact:true}).fill('observatory recovery');await page.getByRole('button',{name:'Search',exact:true}).click();
 await page.locator('blockquote').filter({hasText:'observatory recovery procedure'}).waitFor();
 await page.screenshot({path:'audit/phase4/screenshots/live-documents.png',fullPage:true});
+await page.getByLabel('Upload document',{exact:true}).setInputFiles({name:'relations.txt',mimeType:'text/plain',buffer:Buffer.from('Atlas uses Apollo. Apollo depends on Beacon. The words in this document are synthetic test data.')});
+await page.getByRole('row').filter({hasText:'relations.txt'}).getByRole('cell',{name:'completed',exact:true}).waitFor({timeout:90000});
+await page.getByRole('link',{name:'Knowledge graph',exact:true}).click();
+await page.getByRole('heading',{name:'Knowledge graph',exact:true}).waitFor();
+await page.getByRole('heading',{name:'Atlas',exact:true}).waitFor();
+await page.locator('blockquote').filter({hasText:'Atlas uses Apollo'}).waitFor();
+await page.screenshot({path:'audit/phase4/screenshots/live-graph.png',fullPage:true});
+await page.getByRole('link',{name:'Documents',exact:true}).click();
 await page.getByRole('link',{name:'Ask knowledge',exact:true}).first().click();
 await page.getByText("I couldn't find enough evidence in the documents you can access to answer that.",{exact:true}).waitFor();
 await page.getByLabel('Ask a question',{exact:true}).fill('Who owns the observatory recovery procedure?');await page.getByRole('button',{name:'Send question'}).click();
@@ -34,6 +42,6 @@ await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.g
 await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('heading',{name:'Documents',exact:true}).waitFor();
 await page.getByRole('link',{name:'Ask knowledge',exact:true}).first().click();await page.getByText("I couldn't find enough evidence in the documents you can access to answer that.",{exact:true}).waitFor();
 assert.deepEqual(errors,[]);
-console.log('PASS LIVE: register, bearer session, no-evidence abstention, upload, worker completed, source search, honest no-key model failure, saved history across navigation and logout/login. No remote generation claimed.');
+console.log('PASS LIVE: register, bearer session, no-evidence abstention, upload, worker completed, source search, provenance graph, honest no-key model failure, saved history across navigation and logout/login. No remote generation claimed.');
 await page.getByRole('button',{name:'Sign out',exact:true}).click();await browser.close();
 
