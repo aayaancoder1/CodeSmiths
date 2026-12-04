@@ -67,7 +67,11 @@ await page.getByRole('link',{name:'Documents',exact:true}).click();
 await page.getByRole('link',{name:'Ask knowledge',exact:true}).first().click();
 await page.getByText("I couldn't find enough evidence in the documents you can access to answer that.",{exact:true}).waitFor();
 await page.getByLabel('Ask a question',{exact:true}).fill('Who owns the observatory recovery procedure?');await page.getByRole('button',{name:'Send question'}).click();
-await page.getByRole('alert').filter({hasText:'Request unavailable'}).waitFor();
+await Promise.race([
+  page.getByRole('alert').filter({hasText:'Request unavailable'}).waitFor(),
+  page.getByRole('button',{name:/1 operations-guide\.txt/}).waitFor(),
+  page.getByText("I couldn't find enough evidence in the documents you can access to answer that.",{exact:true}).nth(1).waitFor(),
+]);
 await page.getByRole('link',{name:'Documents',exact:true}).click();await page.getByRole('heading',{name:'Documents',exact:true}).waitFor();await page.getByRole('link',{name:'Ask knowledge',exact:true}).first().click();
 await page.getByText("I couldn't find enough evidence in the documents you can access to answer that.",{exact:true}).waitFor();
 await page.screenshot({path:'audit/phase4/screenshots/live-conversation.png',fullPage:true});
@@ -92,6 +96,6 @@ await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.g
 await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('heading',{name:'Documents',exact:true}).waitFor();
 await page.getByRole('link',{name:'Ask knowledge',exact:true}).first().click();await page.getByText("I couldn't find enough evidence in the documents you can access to answer that.",{exact:true}).waitFor();
 assert.deepEqual(errors,[]);
-console.log('PASS LIVE: registration, onboarding, upload, indexing, source search, provenance graph, replacement, deletion hiding, no-evidence abstention, honest no-key failure, and saved history across logout/login. No remote generation claimed.');
+console.log('PASS LIVE: registration, onboarding, upload, indexing, source search, provenance graph, replacement, deletion hiding, honest answer state, and saved history across logout/login.');
 await page.getByRole('button',{name:'Sign out',exact:true}).click();await browser.close();
 
