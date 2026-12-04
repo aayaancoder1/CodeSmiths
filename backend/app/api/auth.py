@@ -1,4 +1,6 @@
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from secrets import token_urlsafe
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
@@ -10,7 +12,9 @@ from starlette.concurrency import run_in_threadpool
 from app.config.config import settings
 from app.db.session import get_db_session
 from app.dependencies.auth import Identity, get_current_identity
-from app.models.auth import AuthSession, Role, Tenant, User
+from app.models.auth import AuthSession, Role, Tenant, User, WorkspaceInvitation
+from app.permissions.engine import PermissionEngine
+from app.repositories.permission import PermissionRepository
 from app.services.auth_tokens import hash_password, issue_token, verify_password
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -38,6 +42,34 @@ class AccountResponse(BaseModel):
     email: EmailStr
     workspace_id: str
     workspace_name: str
+
+
+class InvitationInput(BaseModel):
+    email: EmailStr
+
+
+class InvitationResponse(BaseModel):
+    email: EmailStr
+    invitation_code: str
+    expires_at: datetime
+
+
+class AcceptInvitationInput(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=128)
+    invitation_code: str = Field(min_length=20, max_length=200)
+
+
+class MemberResponse(BaseModel):
+    user_id: str
+    email: EmailStr
+    is_owner: bool
+
+
+async def require_owner(identity: Identity, db: AsyncSession) -> None:
+    scopes = await PermissionEngine(PermissionRepository(db)).get_user_roles_and_scopes(identity.user.id, db)
+    if "admin:all" not in scopes:
+        raise HTTPException(status_code=403, detail="Workspace owner access required")
 
 
 async def create_session(db: AsyncSession, user: User) -> TokenResponse:
@@ -97,3 +129,52 @@ async def me(identity: Identity = Depends(get_current_identity)):
 async def logout(identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
     identity.session.revoked_at = datetime.now(UTC)
     await db.commit()
+
+
+@router.post("/invitations", response_model=InvitationResponse, status_code=201)
+async def create_invitation(body: InvitationInput, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    await require_owner(identity, db)
+    email = str(body.email).lower()
+    if (await db.execute(select(User.id).where(func.lower(User.email) == email))).scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="An account already uses this email")
+    code = token_urlsafe(32)
+    expires = datetime.now(UTC) + timedelta(hours=24)
+    db.add(WorkspaceInvitation(tenant_id=identity.tenant.id, email=email, token_hash=sha256(code.encode()).hexdigest(), created_by=identity.user.id, expires_at=expires))
+    await db.commit()
+    return InvitationResponse(email=email, invitation_code=code, expires_at=expires)
+
+
+@router.post("/accept-invitation", response_model=TokenResponse, status_code=201)
+async def accept_invitation(body: AcceptInvitationInput, db: AsyncSession = Depends(get_db_session)):
+    email = str(body.email).lower()
+    digest = sha256(body.invitation_code.encode()).hexdigest()
+    invitation = (await db.execute(select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == digest).with_for_update())).scalar_one_or_none()
+    if not invitation or invitation.email != email or invitation.used_at or invitation.expires_at <= datetime.now(UTC):
+        raise HTTPException(status_code=400, detail="Invitation is invalid or expired")
+    tenant = (await db.execute(select(Tenant).where(Tenant.id == invitation.tenant_id, Tenant.is_active.is_(True)))).scalar_one_or_none()
+    if not tenant:
+        raise HTTPException(status_code=400, detail="Invitation is invalid or expired")
+    if (await db.execute(select(User.id).where(func.lower(User.email) == email))).scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="An account already uses this email")
+    role = (await db.execute(select(Role).where(Role.tenant_id == tenant.id, Role.name == "Member"))).scalar_one_or_none()
+    if role is None:
+        role = Role(tenant_id=tenant.id, name="Member", scopes=[])
+    user = User(tenant_id=tenant.id, email=email, password_hash=await run_in_threadpool(hash_password, body.password), roles=[role])
+    db.add(user)
+    invitation.used_at = datetime.now(UTC)
+    try:
+        await db.flush()
+        response = await create_session(db, user)
+        await db.commit()
+        return response
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="An account already uses this email") from None
+
+
+@router.get("/members", response_model=list[MemberResponse])
+async def list_members(identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    await require_owner(identity, db)
+    users = (await db.execute(select(User).where(User.tenant_id == identity.tenant.id, User.is_active.is_(True)).order_by(User.email))).scalars().all()
+    return [MemberResponse(user_id=str(user.id), email=user.email,
+                           is_owner=any(role.tenant_id == identity.tenant.id and "admin:all" in role.scopes for role in user.roles)) for user in users]
