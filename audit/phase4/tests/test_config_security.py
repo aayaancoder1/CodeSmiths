@@ -15,6 +15,7 @@ def test_production_accepts_supplied_credentials():
         ENVIRONMENT="production",
         SECRET_KEY="a" * 32,
         POSTGRES_PASSWORD="local-test-only-password",
+        FRONTEND_ORIGIN="https://app.example.test",
     )
     assert settings.ENVIRONMENT == "production"
 
