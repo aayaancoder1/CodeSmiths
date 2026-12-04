@@ -38,6 +38,31 @@ class TestHealthEndpoint:
 
 
 class TestReadyEndpoint:
+    @pytest.mark.asyncio
+    async def test_ready_hides_database_error_details(self):
+        from app.api.health import readiness_check
+
+        db = AsyncMock()
+        db.execute.side_effect = RuntimeError("secret database endpoint")
+        with pytest.raises(Exception) as exc:
+            await readiness_check(db)
+        assert exc.value.status_code == 503
+        assert exc.value.detail == "Database unavailable"
+
+    @pytest.mark.asyncio
+    async def test_ready_hides_redis_error_details(self):
+        from app.api.health import readiness_check
+
+        db = AsyncMock()
+        redis = MagicMock()
+        redis.ping.side_effect = RuntimeError("secret redis endpoint")
+        with patch("app.api.health.RedisEventPublisher") as publisher:
+            publisher.return_value._get_client.return_value = redis
+            with pytest.raises(Exception) as exc:
+                await readiness_check(db)
+        assert exc.value.status_code == 503
+        assert exc.value.detail == "Redis unavailable"
+
 
     def test_ready_returns_200_when_deps_healthy(self, client):
         """GET /ready must return HTTP 200 when DB and Redis are available."""
