@@ -66,7 +66,7 @@ async def test_conversation_persistence_authorization_retries_and_source_revocat
         generated = []
         async def answer(db, tenant, user, query):
             generated.append(query)
-            return {"answer": "Synthetic exact passage [1]", "citations": [citation], "status": "answered", "telemetry": {}}
+            return {"answer": "Synthetic exact passage [1]", "citations": [citation], "status": "answered", "telemetry": {"retrieval_ms": 7, "source_count": 1, "model": "synthetic-test"}}
         monkeypatch.setattr("app.services.grounded_answer.answer_question", answer)
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://local.test") as client:
@@ -81,6 +81,7 @@ async def test_conversation_persistence_authorization_retries_and_source_revocat
             assert sent.status_code == 200, sent.text
             assert [m["sequence"] for m in sent.json()] == [1, 2]
             assert sent.json()[1]["citations"] == [citation]
+            assert sent.json()[1]["telemetry"] == {"retrieval_ms": 7, "source_count": 1, "model": "synthetic-test"}
             again = await client.post(url + "/messages", headers=headers[0], json=request)
             assert again.json() == sent.json() and len(generated) == 1
             conflict = await client.post(url + "/messages", headers=headers[0], json={**request, "query": "Different"})
@@ -107,7 +108,7 @@ async def test_conversation_persistence_authorization_retries_and_source_revocat
                 await db.execute(delete(Permission).where(Permission.id == permission.id))
                 await db.commit()
             hidden = (await client.get(url + "/messages", headers=headers[0])).json()[1]
-            assert hidden["status"] == "source_unavailable" and hidden["citations"] == []
+            assert hidden["status"] == "source_unavailable" and hidden["citations"] == [] and hidden["telemetry"] == {}
             assert "Synthetic exact passage" not in hidden["content"]
             async with sessions() as db:
                 db.add(Permission(tenant_id=tenant_ids[0], document_id=doc_id, user_id=user_ids[0], level="read"))

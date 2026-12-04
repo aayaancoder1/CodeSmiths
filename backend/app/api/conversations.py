@@ -69,6 +69,7 @@ class MessageResponse(BaseModel):
     content: str
     citations: list[dict[str, Any]]
     status: str | None
+    telemetry: dict[str, Any]
     created_at: datetime
 
 
@@ -137,6 +138,7 @@ async def present_message(db: AsyncSession, identity: Identity, message: Convers
         content="This answer is unavailable because its source access or document version changed." if hidden else message.content,
         citations=[] if hidden else message.citations,
         status="source_unavailable" if hidden else message.answer_status,
+        telemetry={} if hidden else message.telemetry,
         created_at=message.created_at,
     )
 
@@ -220,7 +222,7 @@ async def send_message(conversation_id: UUID, body: MessageInput, identity: Iden
             ConversationMessage(tenant_id=identity.tenant.id, conversation_id=conversation_id,
                                 request_id=body.request_id, sequence=conversation.next_sequence + 1,
                                 role="assistant", content=result["answer"], citations=citations,
-                                answer_status=result["status"]),
+                                answer_status=result["status"], telemetry=jsonable_encoder(result.get("telemetry", {}))),
         ]
         db.add_all(messages)
         conversation.next_sequence += 2
