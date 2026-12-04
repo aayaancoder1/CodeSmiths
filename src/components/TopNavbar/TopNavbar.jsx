@@ -4,7 +4,7 @@ import { Menu, Search } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSession } from '../../context/SessionContext';
 
-const names = { '/dashboard': 'Overview', '/chat': 'Ask knowledge', '/documents': 'Documents', '/knowledge-graph': 'Knowledge graph', '/how-it-works': 'How it works' };
+const names = { '/dashboard': 'Overview', '/chat': 'Ask knowledge', '/documents': 'Documents', '/knowledge-graph': 'Knowledge graph', '/how-it-works': 'How it works', '/onboarding': 'Workspace setup', '/members': 'Members' };
 export default function TopNavbar({ onOpenNavigation }) {
   const { pathname } = useLocation();
   const { preference, setPreference } = useTheme();

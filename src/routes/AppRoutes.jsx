@@ -13,6 +13,7 @@ import Documents from '../pages/Documents/Documents';
 import KnowledgeGraph from '../pages/KnowledgeGraph/KnowledgeGraph';
 import HowItWorks from '../pages/HowItWorks/HowItWorks';
 import Onboarding from '../pages/Onboarding/Onboarding';
+import Members from '../pages/Members/Members';
 
 const AppRoutes = () => {
   return (
@@ -31,6 +32,7 @@ const AppRoutes = () => {
           <Route path="/knowledge-graph" element={<KnowledgeGraph />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/members" element={<Members />} />
         </Route>
 
         {/* Default Redirect from Root to Login */}

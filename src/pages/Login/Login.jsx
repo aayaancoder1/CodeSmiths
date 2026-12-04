@@ -4,9 +4,10 @@ import { ArrowRight, FileText, Link2, Network } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 
 export default function Login() {
-  const { account, notice, signIn } = useSession();
+  const { account, notice, signIn, acceptInvitation } = useSession();
   const navigate = useNavigate();
   const [register, setRegister] = useState(false);
+  const [invited, setInvited] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const submit = async (event) => {
@@ -15,8 +16,10 @@ export default function Login() {
     const data = new FormData(event.currentTarget);
     setPending(true); setError('');
     try {
-      await signIn({ email: data.get('email'), password: data.get('password'), ...(register ? { workspace_name: data.get('workspace_name') } : {}) }, register);
-      navigate(register ? '/onboarding' : '/documents');
+      const values = { email: data.get('email'), password: data.get('password') };
+      if (invited) await acceptInvitation({ ...values, invitation_code: data.get('invitation_code') });
+      else await signIn({ ...values, ...(register ? { workspace_name: data.get('workspace_name') } : {}) }, register);
+      navigate(register || invited ? '/onboarding' : '/documents');
     } catch (cause) { setError(cause.message); }
     finally { setPending(false); }
   };
@@ -30,15 +33,17 @@ export default function Login() {
     </section>
     <section id="about-demo" className="border-t border-ui-border pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" aria-labelledby="demo-heading">
       <div className="mb-10 border-b border-ui-border pb-8">
-        <h2 className="font-serif text-2xl tracking-tight">{account ? 'Your workspace is open' : register ? 'Create a local workspace' : 'Sign in to your workspace'}</h2>
+        <h2 className="font-serif text-2xl tracking-tight">{account ? 'Your workspace is open' : invited ? 'Join a workspace' : register ? 'Create a local workspace' : 'Sign in to your workspace'}</h2>
         {account ? <Link to="/documents" className="mt-4 inline-flex min-h-11 items-center text-ui-accent">Continue to {account.workspace_name}<ArrowRight size={17}/></Link> : <form onSubmit={submit} className="mt-5 space-y-4">
           {register && <label className="block text-sm font-medium">Workspace name<input name="workspace_name" required minLength={2} maxLength={255} autoComplete="organization" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>}
           <label className="block text-sm font-medium">Email<input name="email" type="email" required autoComplete="username" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>
-          <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={register ? 12 : 1} maxLength={128} autoComplete={register ? 'new-password' : 'current-password'} aria-describedby="password-hint" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>
-          <p id="password-hint" className="text-sm leading-6 text-ui-text-secondary">{register ? 'Use at least 12 characters. ' : ''}Sign-in lasts for this page visit; refresh requires signing in again.</p>
+          <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={register || invited ? 12 : 1} maxLength={128} autoComplete={register || invited ? 'new-password' : 'current-password'} aria-describedby="password-hint" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>
+          {invited && <label className="block text-sm font-medium">Invitation code<input name="invitation_code" required minLength={20} autoComplete="off" className="mt-2 block min-h-11 w-full rounded-md border border-ui-border bg-ui-surface px-3 text-base" /></label>}
+          <p id="password-hint" className="text-sm leading-6 text-ui-text-secondary">{register || invited ? 'Use at least 12 characters. ' : ''}Sign-in lasts for this page visit; refresh requires signing in again.</p>
           {(error || notice) && <p role="alert" className="text-sm text-ui-danger">{error || notice}</p>}
-          <button disabled={pending} className="min-h-11 rounded-md bg-ui-accent px-5 text-sm font-semibold text-ui-accent-contrast disabled:opacity-50">{pending ? 'Connecting…' : register ? 'Create workspace' : 'Sign in'}</button>
-          <button type="button" disabled={pending} onClick={() => { setRegister(value => !value); setError(''); }} className="ml-3 min-h-11 text-sm text-ui-accent underline">{register ? 'Already have an account?' : 'Create an account'}</button>
+          <button disabled={pending} className="min-h-11 rounded-md bg-ui-accent px-5 text-sm font-semibold text-ui-accent-contrast disabled:opacity-50">{pending ? 'Connecting…' : invited ? 'Join workspace' : register ? 'Create workspace' : 'Sign in'}</button>
+          <button type="button" disabled={pending} onClick={() => { setRegister(value => invited ? false : !value); setInvited(false); setError(''); }} className="ml-3 min-h-11 text-sm text-ui-accent underline">{register || invited ? 'Already have an account?' : 'Create an account'}</button>
+          {!register && <button type="button" disabled={pending} onClick={() => { setInvited(value => !value); setError(''); }} className="block min-h-11 text-sm text-ui-accent underline">{invited ? 'Back to sign in' : 'Have an invitation code?'}</button>}
         </form>}
       </div>
       <h2 id="demo-heading" className="font-serif text-2xl tracking-tight">A question is the beginning.</h2>
