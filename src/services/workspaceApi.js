@@ -1,23 +1,19 @@
-let accessToken = null;
 let onUnauthorized = () => {};
 
-export function setSessionToken(token) { accessToken = token; }
 export function setUnauthorizedHandler(handler) { onUnauthorized = handler; }
 
 export async function workspaceRequest(path, { method = 'GET', body, signal, authenticated = true } = {}) {
-  if (authenticated && !accessToken) throw new Error('Sign in to access your workspace.');
   const headers = {};
-  if (authenticated) headers.Authorization = `Bearer ${accessToken}`;
   const multipart = body instanceof FormData;
   if (body && !multipart) headers['Content-Type'] = 'application/json';
   let response;
   try {
-    response = await fetch(`/api/backend${path}`, { method, headers, body: body ? (multipart ? body : JSON.stringify(body)) : undefined, signal });
+    response = await fetch(`/api/backend${path}`, { method, headers, credentials: 'same-origin', body: body ? (multipart ? body : JSON.stringify(body)) : undefined, signal });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new Error('Cannot reach the workspace service. Check your connection and try again.');
   }
-  if (response.status === 401 && authenticated) { accessToken = null; onUnauthorized(); }
+  if (response.status === 401 && authenticated) onUnauthorized();
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     const message = typeof data.detail === 'string' && response.status < 500 ? data.detail : ({ 401: 'Your session has expired. Sign in again.', 403: 'You do not have access to this resource.', 413: 'This file is too large.', 429: 'Too many requests. Wait a moment and try again.' }[response.status] || `The service could not complete this request (${response.status}). Try again.`);

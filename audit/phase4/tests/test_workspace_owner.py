@@ -23,6 +23,9 @@ async def test_registration_creates_workspace_owner_role():
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test.local") as client:
         response = await client.post("/auth/register", json={"email": email, "workspace_name": workspace, "password": token_urlsafe(24)})
         assert response.status_code == 201, response.text
+        assert "httponly" in response.headers["set-cookie"].lower()
+        assert "samesite=strict" in response.headers["set-cookie"].lower()
+        assert (await client.get("/auth/me")).status_code == 200
     async with async_session_maker() as db:
         tenant = (await db.execute(select(Tenant).where(Tenant.name == workspace))).scalar_one()
         try:

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     )
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60, ge=5, le=1440)
+    FRONTEND_ORIGIN: str = "http://127.0.0.1:43179"
 
     @model_validator(mode="after")
     def reject_production_defaults(self):
@@ -36,8 +37,9 @@ class Settings(BaseSettings):
             self.SECRET_KEY == "SUPER_SECRET_CHANGE_ME_IN_PRODUCTION_1234567890"
             or len(self.SECRET_KEY) < 32
             or self.POSTGRES_PASSWORD == "postgres"
+            or self.FRONTEND_ORIGIN == "http://127.0.0.1:43179"
         ):
-            raise ValueError("Production requires a strong SECRET_KEY and a non-default PostgreSQL password")
+            raise ValueError("Production requires a strong SECRET_KEY, non-default PostgreSQL password, and FRONTEND_ORIGIN")
         return self
 
     # Database

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,6 +15,18 @@ from app.services.auth_tokens import decode_token
 bearer = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 
+async def session_token(request: Request, bearer_token: str | None = Depends(bearer)) -> str | None:
+    if bearer_token:
+        return bearer_token
+    token = request.cookies.get("codesmiths_session")
+    if token and request.method not in {"GET", "HEAD", "OPTIONS"}:
+        from app.config.config import settings
+
+        if request.headers.get("origin") != settings.FRONTEND_ORIGIN:
+            raise HTTPException(status_code=403, detail="Request origin is not allowed")
+    return token
+
+
 @dataclass(frozen=True)
 class Identity:
     user: User
@@ -22,7 +34,7 @@ class Identity:
     session: AuthSession
 
 
-async def get_current_identity(token: str | None = Depends(bearer), db: AsyncSession = Depends(get_db_session)) -> Identity:
+async def get_current_identity(token: str | None = Depends(session_token), db: AsyncSession = Depends(get_db_session)) -> Identity:
     unauthorized = HTTPException(status_code=401, detail="Valid sign-in required", headers={"WWW-Authenticate": "Bearer"})
     if not token:
         raise unauthorized
