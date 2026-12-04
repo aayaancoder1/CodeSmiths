@@ -1,0 +1,29 @@
+# Use only for a disposable restore drill; no host ports are published.
+services:
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  qdrant:
+    ports: !reset []
+  neo4j:
+    ports: !reset []
+  api:
+    ports: !reset []
+
+volumes:
+  postgres:
+    external: true
+    name: codesmiths-phase5-restore_postgres
+  redis:
+    external: true
+    name: codesmiths-phase5-restore_redis
+  qdrant:
+    external: true
+    name: codesmiths-phase5-restore_qdrant
+  neo4j_data:
+    external: true
+    name: codesmiths-phase5-restore_neo4j_data
+  backend_data:
+    external: true
+    name: codesmiths-phase5-restore_backend_data

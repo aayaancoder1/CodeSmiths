@@ -9,3 +9,4 @@ audit/phase1/vite-cache/
 audit/phase1/browsers/
 audit/phase1/pytest-cache/
 backend/storage/
+backend/.local-backups/
