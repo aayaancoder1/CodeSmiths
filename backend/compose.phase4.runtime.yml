@@ -27,6 +27,8 @@ services:
       - backend_data:/data
       - ./app:/app/app:ro
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -35,6 +37,23 @@ services:
         condition: service_started
       neo4j:
         condition: service_started
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.phase4
+    command: [alembic, -c, alembic.ini, upgrade, head]
+    environment:
+      <<: *backend_environment
+      GEMINI_API_KEY: ""
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   worker:
     build:
@@ -48,6 +67,8 @@ services:
       - backend_data:/data
       - ./app:/app/app:ro
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       qdrant:
