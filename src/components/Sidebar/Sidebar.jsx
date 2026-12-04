@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Compass, FileSearch, Files, Network, X } from 'lucide-react';
+import { BookOpen, Compass, FileSearch, Files, Network, Route, X } from 'lucide-react';
 import BrandMark from '../Brand/BrandMark';
 import { useSession } from '../../context/SessionContext';
 
@@ -41,6 +41,7 @@ export default function Sidebar({ open, onClose }) {
       <div className="px-5 pt-6 pb-4"><div className="text-[11px] font-semibold uppercase tracking-[.1em] text-ui-text-secondary">{account ? 'Local workspace' : 'Demo workspace'}</div><div className="mt-1 break-words text-sm font-medium text-ui-text-primary">{account?.workspace_name || 'Northstar Operations'}</div><p className="mt-1 break-words text-xs leading-5 text-ui-text-secondary">{account?.email || 'Synthetic incident data · no account'}</p></div>
       <nav className="flex-1 space-y-1 px-3" aria-label="Primary">
         {items.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition-colors duration-100 ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Icon size={18} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span></NavLink>)}
+        {account && <NavLink to="/onboarding" onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Route size={18} strokeWidth={1.8} aria-hidden="true"/><span>Workspace setup</span></NavLink>}
       </nav>
       <div className="border-t border-ui-border px-5 py-5 text-xs leading-5 text-ui-text-secondary">{account ? 'Private local workspace. Inspect source passages before relying on generated answers.' : 'An exploratory demo. Sign in to upload documents and ask questions.'}</div>
     </aside>

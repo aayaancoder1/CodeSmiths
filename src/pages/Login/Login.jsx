@@ -16,7 +16,7 @@ export default function Login() {
     setPending(true); setError('');
     try {
       await signIn({ email: data.get('email'), password: data.get('password'), ...(register ? { workspace_name: data.get('workspace_name') } : {}) }, register);
-      navigate('/documents');
+      navigate(register ? '/onboarding' : '/documents');
     } catch (cause) { setError(cause.message); }
     finally { setPending(false); }
   };
