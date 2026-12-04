@@ -2,7 +2,7 @@
 
 CodeSmiths is a development-stage organizational knowledge workspace. In an authenticated local workspace, users can upload documents, wait for indexing, search source passages, explore extracted relationships, ask questions, and inspect cited evidence. A separate public demo shows the interface without accessing workspace data.
 
-**Readiness:** Phase 4 is an isolated development baseline, not a production deployment. Do not use real organizational data or deploy publicly. See [Phase 4 limitations](audit/phase4/KNOWN_LIMITATIONS.md) and [implementation evidence](audit/phase4/IMPLEMENTATION_REPORT.md).
+**Readiness:** Phase 4 is an isolated development baseline. Phase 5 hardening is in progress. Do not use real organizational data or deploy publicly. See [Phase 4 limitations](audit/phase4/KNOWN_LIMITATIONS.md) and [implementation evidence](audit/phase4/IMPLEMENTATION_REPORT.md).
 
 ## What works locally
 
@@ -21,23 +21,22 @@ Use Docker Desktop and the isolated Compose files. From the repository root in P
 ```powershell
 node backend/create-phase4-env.mjs
 docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml up -d --build --wait
-$env:PYTHONPATH='backend'
-audit/phase1/runtime/Scripts/python.exe -m alembic -c backend/alembic.ini upgrade head
-npm install
+npm ci
 npm run dev -- --host 127.0.0.1 --port 43179
 ```
 
-The environment generator is for first setup and refuses to overwrite `.env`. The current local Python environment and Playwright browser used for verification are described in [local setup](audit/phase4/LOCAL_SETUP.md). The frontend runs at `http://127.0.0.1:43179`; the API binds to `127.0.0.1:18002`. Compose uses separate local volumes and loopback-only ports. Never commit `.env` or use production credentials in this stack.
+The environment generator is for first setup and refuses to overwrite `.env`. It creates random local-only credentials; review the generated variable names before setting optional services. Compose applies database migrations before starting the API and worker. The frontend runs at `http://127.0.0.1:43179`; the API binds to `127.0.0.1:18002`. Compose uses separate local volumes and loopback-only ports. Never commit `.env` or use production credentials in this stack.
 
 Gemini is optional for startup and indexing. A test key must be provided to the isolated API container for generated answers; follow the exact key-handling steps in [local setup](audit/phase4/LOCAL_SETUP.md). The worker receives no Gemini key.
 
 ## Verification
 
 ```powershell
+uv sync --directory backend --locked --python 3.12 --group dev
 $env:PYTHONPATH='backend'
-audit/phase1/runtime/Scripts/python.exe -m pytest backend/tests audit/phase4/tests -q --disable-warnings --tb=line
+backend/.venv/Scripts/python.exe -m pytest backend/tests audit/phase4/tests -q --disable-warnings --tb=line
 npm run lint
-npm run build -- --outDir audit/phase4/build
+npm run build -- --outDir audit/phase5/build
 ```
 
 The [Phase 4 test report](audit/phase4/TEST_RESULTS.md) records live HTTP, retrieval and Playwright journeys. `audit/phase4/tests/live_model_eval.py` uses only disposable synthetic documents for model evaluation. Phase 1–3 reports remain under `audit/`.
