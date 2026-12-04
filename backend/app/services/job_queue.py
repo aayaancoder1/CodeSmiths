@@ -3,13 +3,17 @@
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.job import Job
 
 MAX_ATTEMPTS = 3
 LEASE = timedelta(minutes=5)
+
+
+class JobLeaseLost(Exception):
+    """The job was reclaimed or its lease expired before completion."""
 
 
 async def claim_document_job(db: AsyncSession, tenant_id: UUID | None = None) -> Job | None:
@@ -40,8 +44,25 @@ async def claim_document_job(db: AsyncSession, tenant_id: UUID | None = None) ->
     return job
 
 
-async def finish_document_job(db: AsyncSession, job_id: UUID, error: str | None = None) -> None:
+async def renew_document_job_lease(db: AsyncSession, job_id: UUID, attempts: int) -> bool:
+    now = datetime.now(timezone.utc)
+    result = await db.execute(
+        update(Job)
+        .where(Job.id == job_id, Job.status == "running", Job.attempts == attempts, Job.lease_until > now)
+        .values(lease_until=now + LEASE)
+    )
+    return result.rowcount == 1
+
+
+async def finish_document_job(
+    db: AsyncSession, job_id: UUID, error: str | None = None, expected_attempts: int | None = None
+) -> None:
     job = (await db.execute(select(Job).where(Job.id == job_id).with_for_update())).scalar_one()
+    if expected_attempts is not None and (
+        job.status != "running" or job.attempts != expected_attempts
+        or job.lease_until is None or job.lease_until <= datetime.now(timezone.utc)
+    ):
+        raise JobLeaseLost(job_id)
     job.lease_until = None
     if error is None:
         job.status = "completed"
