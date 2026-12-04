@@ -82,8 +82,6 @@ async def tenant_isolation_exception_handler(request: Request, exc: TenantIsolat
 
 
 @app.exception_handler(ValidationError)
-@app.exception_handler(ConnectorError)
-@app.exception_handler(ParserError)
 async def client_side_brain_exception_handler(request: Request, exc: BrainException):
     logger.error(f"ClientError ({exc.__class__.__name__}): {exc.message}")
     return JSONResponse(
@@ -92,12 +90,22 @@ async def client_side_brain_exception_handler(request: Request, exc: BrainExcept
     )
 
 
+@app.exception_handler(ConnectorError)
+@app.exception_handler(ParserError)
+async def external_failure_exception_handler(request: Request, exc: BrainException):
+    logger.error("External failure (%s): %s", exc.code, exc.message)
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"code": exc.code, "message": "The requested content could not be processed.", "details": {}},
+    )
+
+
 @app.exception_handler(EventPublishError)
 async def server_side_brain_exception_handler(request: Request, exc: BrainException):
     logger.error(f"ServerError ({exc.__class__.__name__}): {exc.message}")
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"code": exc.code, "message": exc.message, "details": exc.details},
+        content={"code": exc.code, "message": "The operation could not be completed.", "details": {}},
     )
 
 
@@ -106,7 +114,7 @@ async def generic_brain_exception_handler(request: Request, exc: BrainException)
     logger.error(f"BrainException: {exc.message}")
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"code": exc.code, "message": exc.message, "details": exc.details},
+        content={"code": exc.code, "message": "The operation could not be completed.", "details": {}},
     )
 
 
