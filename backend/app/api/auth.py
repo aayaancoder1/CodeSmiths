@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from app.config.config import settings
 from app.db.session import get_db_session
 from app.dependencies.auth import Identity, get_current_identity
-from app.models.auth import AuthSession, Tenant, User
+from app.models.auth import AuthSession, Role, Tenant, User
 from app.services.auth_tokens import hash_password, issue_token, verify_password
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -59,7 +59,8 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db_sess
         tenant = Tenant(name=name)
         db.add(tenant)
         await db.flush()
-        user = User(tenant_id=tenant.id, email=email, password_hash=password_hash)
+        owner = Role(tenant_id=tenant.id, name="Owner", scopes=["admin:all"])
+        user = User(tenant_id=tenant.id, email=email, password_hash=password_hash, roles=[owner])
         db.add(user)
         await db.flush()
         response = await create_session(db, user)
