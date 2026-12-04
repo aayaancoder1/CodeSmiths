@@ -60,6 +60,8 @@ services:
       context: .
       dockerfile: Dockerfile.phase4
     command: python -m app.workers.document_index
+    restart: unless-stopped
+    stop_grace_period: 30s
     environment:
       <<: *backend_environment
       GEMINI_API_KEY: ""
