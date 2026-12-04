@@ -31,7 +31,11 @@ Security containment is prerequisite to any public preview. Never run `test_grap
 
 The original table records the Phase 1 plan. Local Phase 4 work now covers authenticated identity, owner/member invitations, document ACLs, bounded upload, durable lease-based indexing, local embeddings, tenant-filtered vector retrieval, provenance-bearing graph relations, document replacement/versions/deletion, persisted inquiries, exact-quote citation validation, and real frontend workflows. The isolated stack and 106-test suite pass; live browser upload/search/graph/member journeys pass. Details: `../phase4/IMPLEMENTATION_REPORT.md` and `../phase4/TEST_RESULTS.md`.
 
-The Phase 4 AI acceptance criterion is **partial**: no external test Gemini key was available, so live generated answers, citation precision and model-mediated prompt-injection resistance were not verified. Graph retrieval did not improve recall in the small synthetic evaluation. Keep this open before production claims. Phase 5 retains CI, deployment, TLS/secrets, backups, observability, rate limits, load tests, independent security review and broader AI evaluation. No Phase 5 implementation has begun.
+At the earlier Phase 4 checkpoint, AI acceptance was **partial** because no external test key was available. Graph retrieval did not improve recall in the small synthetic evaluation. Phase 5 retains CI, deployment, TLS/secrets, backups, observability, rate limits, load tests, independent security review and broader AI evaluation. No Phase 5 implementation has begun.
+
+## Phase 4 live-model closure — 4 December 2026
+
+A securely configured local test key enabled synthetic Gemini answers and a browser journey with inspected citations. Single-source, two-document and relationship answers were observed with exact source quotes; one prompt injection was ignored or abstained, conflicts abstained in observed successful calls, and restricted callers received no passages. A citation field mismatch was fixed. This closes the **connectivity and narrow live verification** blocker, while intermittent extra abstention/503, semantic entailment, broad adversarial evaluation and production controls remain open. The revised weighted score is 57/100; see `../phase4/AI_EVALUATION_REPORT.md`.
 
 ## Phase 3 closure — 2 December 2026
 

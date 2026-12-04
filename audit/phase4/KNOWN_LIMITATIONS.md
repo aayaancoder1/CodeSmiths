@@ -2,7 +2,7 @@
 
 **Environment readiness:** isolated Docker, database migrations, API, worker, frontend, tests and browser journeys are operational. **Phase 4 readiness:** partial. **Production readiness:** no.
 
-1. No test Gemini key was configured. Live generated answers, citation quality, model outages and adversarial prompt injection were not evaluated. Follow `LOCAL_SETUP.md` with a disposable test key to close this evidence gap.
+1. A local test key enabled live Gemini answers, but supported questions sometimes abstained and one call returned 503. The observed synthetic answers had matching quotes; broader factuality, prompt-injection and model reliability evaluations remain open. The key must stay out of Git and production configuration.
 2. Exact-quote citation validation is not semantic entailment. The heuristic vector cutoff and conservative graph extractor have only a tiny synthetic evaluation and no graph recall lift.
 3. Connector sync is disabled; only file upload is operational. Manual invitation codes have no email delivery or recovery. Frontend session token is memory-only, so refresh requires sign-in.
 4. Catalog and conversation indexes are bounded latest lists, not complete pagination. Multi-worker concurrency, large files and sustained load have not been measured. Browser ingestion covered TXT; PDF/DOCX end-to-end coverage is incomplete.
