@@ -84,3 +84,23 @@ async def test_graph_adds_distinct_authorized_passage(monkeypatch):
     result = await service.answer_question(None, uuid4(), uuid4(), "How is Orion connected to Apollo?")
     assert result["status"] == "answered" and result["citations"][0]["chunk_id"] == str(related)
     assert result["telemetry"]["vector_count"] == 1 and result["telemetry"]["graph_count"] == 2
+
+
+@pytest.mark.asyncio
+async def test_graph_outage_uses_authorized_vector_evidence(monkeypatch):
+    passage = {"document_id": uuid4(), "document_title": "Runbook", "chunk_id": uuid4(),
+               "text": "The recovery owner is Operations.", "start_offset": 0, "end_offset": 33}
+    async def vector(*args, **kwargs):
+        return [passage]
+    async def broken_graph(*args, **kwargs):
+        raise ConnectionError("Synthetic graph outage")
+    monkeypatch.setattr(service, "search_evidence", vector)
+    monkeypatch.setattr("app.services.graph_intelligence.search_graph_evidence", broken_graph)
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic-test-key")
+    monkeypatch.setattr(service, "_call_gemini", lambda prompt, key: {
+        "answer": "Operations owns recovery.", "abstain": False,
+        "citations": [{"source_id": "S1", "quote": "recovery owner is Operations"}],
+    })
+    result = await service.answer_question(None, uuid4(), uuid4(), "Who owns recovery?")
+    assert result["status"] == "answered" and result["telemetry"]["graph_status"] == "unavailable"
+    assert result["citations"][0]["chunk_id"] == str(passage["chunk_id"])
