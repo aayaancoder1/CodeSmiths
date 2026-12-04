@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -16,6 +16,7 @@ from app.models.auth import AuthSession, Role, Tenant, User, WorkspaceInvitation
 from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
 from app.services.auth_tokens import hash_password, issue_token, verify_password
+from app.services.auth_rate_limit import limit_login_attempts
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -105,7 +106,8 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db_sess
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(body: LoginRequest, db: AsyncSession = Depends(get_db_session)):
+async def login(body: LoginRequest, request: Request, db: AsyncSession = Depends(get_db_session)):
+    await limit_login_attempts(request, str(body.email))
     result = await db.execute(
         select(User).join(Tenant, Tenant.id == User.tenant_id)
         .where(func.lower(User.email) == str(body.email).lower(), User.is_active, Tenant.is_active)
