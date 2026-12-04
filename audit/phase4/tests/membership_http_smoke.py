@@ -35,4 +35,18 @@ with httpx.Client(base_url="http://127.0.0.1:18002", timeout=30) as client:
     duplicate = client.post("/auth/register", json={"email": member_email.upper(), "password": token_urlsafe(24), "workspace_name": f"Duplicate fixture {suffix}"})
     assert duplicate.status_code == 409, duplicate.text
     assert client.post("/auth/invitations", headers=owner_headers, json={"email": member_email}).status_code == 409
-    print("PASS: owner-created one-use invitation, email binding, member login, owner-only management and audit")
+    uploaded = client.post("/documents/upload", headers=owner_headers, files={"file": ("private.txt", b"Private synthetic source", "text/plain")})
+    assert uploaded.status_code == 201, uploaded.text
+    doc_id = uploaded.json()["document_id"]
+    assert client.get("/documents", headers=member_headers).json() == []
+    assert client.get("/permissions", headers=member_headers, params={"document_id": doc_id}).status_code == 404
+    owner_acl = client.get("/permissions", headers=owner_headers, params={"document_id": doc_id})
+    assert owner_acl.status_code == 200 and len(owner_acl.json()) == 1, owner_acl.text
+    member_id = next(item["user_id"] for item in members.json() if item["email"] == member_email)
+    granted = client.post("/permissions/grant", headers=owner_headers, params={"document_id": doc_id}, json={"principal_type": "user", "principal_id": member_id, "level": "read"})
+    assert granted.status_code == 201, granted.text
+    assert any(item["id"] == doc_id for item in client.get("/documents", headers=member_headers).json())
+    revoked = client.post("/permissions/revoke", headers=owner_headers, params={"permission_id": granted.json()["id"]})
+    assert revoked.status_code == 200, revoked.text
+    assert client.get("/documents", headers=member_headers).json() == []
+    print("PASS: one-use invitation, member login, owner-only management, document ACL grant and revocation")

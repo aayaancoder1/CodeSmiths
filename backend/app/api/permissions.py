@@ -15,6 +15,19 @@ from app.core.exceptions import EntityNotFoundError, PermissionDeniedError
 router = APIRouter(prefix="/permissions", tags=["Permissions"])
 
 
+@router.get("", response_model=list[PermissionResponse])
+async def list_document_permissions(
+    document_id: uuid.UUID = Query(...),
+    db: AsyncSession = Depends(get_db_session),
+    tenant_id: uuid.UUID = Depends(get_tenant_id),
+    user_id: uuid.UUID = Depends(get_user_id),
+):
+    try:
+        return await PermissionService(db).list_acl_for_document(document_id, user_id)
+    except (PermissionDeniedError, EntityNotFoundError):
+        raise HTTPException(status_code=404, detail="Document not found") from None
+
+
 @router.post(
     "/check",
     response_model=PermissionCheckResponse,
