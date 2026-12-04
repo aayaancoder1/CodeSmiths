@@ -5,11 +5,26 @@ import logging
 from uuid import UUID
 
 from app.db.session import async_session_maker
-from app.services.job_queue import claim_document_job, finish_document_job
+from app.services.job_queue import JobLeaseLost, claim_document_job, finish_document_job, renew_document_job_lease
 from app.services.vector_index import delete_document_vectors, delete_stale_document_vectors, index_chunks, load_indexable_chunks, local_index_clients, local_qdrant_client
 from app.graph.provenance import delete_job_graph, index_job_graph
 
 logger = logging.getLogger(__name__)
+HEARTBEAT_SECONDS = 60
+
+
+async def keep_job_lease(job_id: UUID, attempts: int) -> None:
+    while True:
+        await asyncio.sleep(HEARTBEAT_SECONDS)
+        async with async_session_maker() as db:
+            async with db.begin():
+                if not await renew_document_job_lease(db, job_id, attempts):
+                    raise JobLeaseLost(job_id)
+
+
+def check_job_lease(heartbeat: asyncio.Task) -> None:
+    if heartbeat.done():
+        heartbeat.result()
 
 
 async def run_once(tenant_id: UUID | None = None) -> bool:
@@ -19,26 +34,44 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
         if job is None:
             return False
         job_id = job.id
+        attempts = job.attempts
+        heartbeat = asyncio.create_task(keep_job_lease(job_id, attempts))
         try:
             if job.job_type == "document_delete":
                 client = await asyncio.to_thread(local_qdrant_client)
+                check_job_lease(heartbeat)
                 await asyncio.to_thread(delete_document_vectors, client, job)
+                check_job_lease(heartbeat)
                 await asyncio.to_thread(delete_job_graph, job)
             else:
                 chunks = await load_indexable_chunks(db, job)
                 if not chunks:
                     raise ValueError("Document has no indexable chunks")
                 client, embedder = await asyncio.to_thread(local_index_clients)
+                check_job_lease(heartbeat)
                 await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
+                check_job_lease(heartbeat)
                 await asyncio.to_thread(index_job_graph, job, chunks)
+                check_job_lease(heartbeat)
                 await asyncio.to_thread(delete_stale_document_vectors, client, job)
-            await finish_document_job(db, job_id)
+            check_job_lease(heartbeat)
+            await finish_document_job(db, job_id, expected_attempts=attempts)
             await db.commit()
+        except JobLeaseLost:
+            logger.warning("Document indexing job %s lease was lost", job_id)
+            await db.rollback()
         except Exception:
             logger.exception("Document indexing job %s failed", job_id)
             await db.rollback()
-            await finish_document_job(db, job_id, "Indexing failed; retry scheduled if attempts remain")
-            await db.commit()
+            try:
+                await finish_document_job(db, job_id, "Indexing failed; retry scheduled if attempts remain", expected_attempts=attempts)
+                await db.commit()
+            except JobLeaseLost:
+                await db.rollback()
+                logger.warning("Document indexing job %s was reclaimed before failure handling", job_id)
+        finally:
+            heartbeat.cancel()
+            await asyncio.gather(heartbeat, return_exceptions=True)
         return True
 
 
