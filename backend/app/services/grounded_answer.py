@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 from time import perf_counter
 from urllib.error import HTTPError, URLError
@@ -14,6 +15,7 @@ from app.services.evidence_search import search_evidence
 
 MODEL = "gemini-2.5-flash"
 ABSTENTION = "I couldn't find enough evidence in the documents you can access to answer that."
+logger = logging.getLogger(__name__)
 
 
 class ModelUnavailable(Exception):
@@ -76,9 +78,25 @@ def _validated_answer(result: dict, sources: dict[str, dict]) -> tuple[str, list
 
 async def answer_question(db: AsyncSession, tenant_id: UUID, user_id: UUID, query: str) -> dict:
     started = perf_counter()
-    evidence = await search_evidence(db, tenant_id, user_id, query, limit=5)
+    vector = await search_evidence(db, tenant_id, user_id, query, limit=5)
+    graph = []
+    graph_status = "available"
+    try:
+        from app.services.graph_intelligence import search_graph_evidence
+        graph = await search_graph_evidence(db, tenant_id, user_id, query, limit=5)
+    except Exception:
+        graph_status = "unavailable"
+        logger.warning("Graph-assisted retrieval unavailable", exc_info=True)
+    evidence = []
+    seen = set()
+    for passage in [*vector[:2], *graph, *vector[2:]]:
+        if passage["chunk_id"] not in seen:
+            evidence.append(passage)
+            seen.add(passage["chunk_id"])
+        if len(evidence) == 5:
+            break
     retrieved_ms = round((perf_counter() - started) * 1000)
-    telemetry = {"retrieval_ms": retrieved_ms, "source_count": len(evidence), "model": None, "model_ms": 0}
+    telemetry = {"retrieval_ms": retrieved_ms, "source_count": len(evidence), "vector_count": len(vector), "graph_count": len(graph), "graph_status": graph_status, "model": None, "model_ms": 0}
     if not evidence:
         return {"answer": ABSTENTION, "citations": [], "status": "insufficient_evidence", "telemetry": telemetry}
     key = os.getenv("GEMINI_API_KEY")
