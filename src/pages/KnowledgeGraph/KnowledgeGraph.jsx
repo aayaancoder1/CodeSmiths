@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Network, List, ZoomIn, ZoomOut, RotateCcw, FileText, Info } from 'lucide-react';
+import { useSession } from '../../context/SessionContext';
+import WorkspaceGraph from './WorkspaceGraph';
 
 // Synthetic demonstration only. The current graph API is not tenant-scoped.
 const entities = [
@@ -16,6 +18,11 @@ const relations = [
 const nodeById = Object.fromEntries(entities.map((node) => [node.id, node]));
 
 export default function KnowledgeGraph() {
+  const { account } = useSession();
+  return account ? <WorkspaceGraph /> : <DemoGraph />;
+}
+
+function DemoGraph() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('incident');
   const [mode, setMode] = useState('map');
