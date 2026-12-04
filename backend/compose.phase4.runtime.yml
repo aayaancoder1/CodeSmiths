@@ -20,6 +20,7 @@ services:
       STORAGE_DIR: /data/storage
       EMBEDDING_CACHE_DIR: /data/model-cache
       ENVIRONMENT: testing
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
       - 127.0.0.1:18002:8000
     volumes:
@@ -40,7 +41,9 @@ services:
       context: .
       dockerfile: Dockerfile.phase4
     command: python -m app.workers.document_index
-    environment: *backend_environment
+    environment:
+      <<: *backend_environment
+      GEMINI_API_KEY: ""
     volumes:
       - backend_data:/data
       - ./app:/app/app:ro

@@ -1,5 +1,16 @@
 # Phase 4 local environment (in progress)
 
+## Optional live answer verification
+
+The isolated API container accepts a test Gemini key from the current PowerShell session. The worker receives an empty value. Obtain a key in your own Google AI Studio account, keep it out of the repository, and enter it only in the terminal running the commands below:
+
+```powershell
+$env:GEMINI_API_KEY = Read-Host 'Gemini test API key' -MaskInput
+docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml up -d --no-deps --force-recreate api
+```
+
+After local testing, clear it from that terminal with `Remove-Item Env:GEMINI_API_KEY`. The key is sent only to the local API container and then to Google's Gemini API when a source-backed question is asked. Never commit it or paste it into reports. Without a key, the application still indexes and searches sources, abstains on no-evidence questions, and explicitly reports answer-generation unavailability for source-backed questions. Live generation, citation quality, and model-based prompt injection behavior remain unverified until this optional step is performed.
+
 The Phase 4 stack is isolated under Docker Compose project `codesmiths-phase4-local`. It uses separate named volumes and loopback-only ports. The generated root `.env` is ignored by Git and contains local-only random credentials. Do not copy it into reports or commits.
 
 From the repository root:
