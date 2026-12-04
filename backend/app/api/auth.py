@@ -16,7 +16,7 @@ from app.models.auth import AuthSession, Role, Tenant, User, WorkspaceInvitation
 from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
 from app.services.auth_tokens import hash_password, issue_token, verify_password
-from app.services.auth_rate_limit import limit_login_attempts
+from app.services.auth_rate_limit import clear_login_attempts, limit_login_attempts
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -115,6 +115,7 @@ async def login(body: LoginRequest, request: Request, db: AsyncSession = Depends
     user = result.scalar_one_or_none()
     if not user or not await run_in_threadpool(verify_password, body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    await clear_login_attempts(request, str(body.email))
     response = await create_session(db, user)
     await db.commit()
     return response
