@@ -57,7 +57,7 @@ async def renew_document_job_lease(db: AsyncSession, job_id: UUID, attempts: int
 async def finish_document_job(
     db: AsyncSession, job_id: UUID, error: str | None = None, expected_attempts: int | None = None
 ) -> None:
-    job = (await db.execute(select(Job).where(Job.id == job_id).with_for_update())).scalar_one()
+    job = (await db.execute(select(Job).where(Job.id == job_id).with_for_update().execution_options(populate_existing=True))).scalar_one()
     if expected_attempts is not None and (
         job.status != "running" or job.attempts != expected_attempts
         or job.lease_until is None or job.lease_until <= datetime.now(timezone.utc)
