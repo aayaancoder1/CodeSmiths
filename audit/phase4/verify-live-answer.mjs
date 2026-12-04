@@ -1,0 +1,52 @@
+import { chromium } from '../phase1/tooling/node_modules/playwright/index.mjs';
+import { randomBytes } from 'node:crypto';
+import assert from 'node:assert/strict';
+
+const browser = await chromium.launch({ headless: true, executablePath: 'C:/Users/aayaa/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+page.setDefaultTimeout(30000);
+const id = Date.now();
+const email = `answer-ui-${id}@example.com`;
+const password = randomBytes(24).toString('base64url');
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+try {
+  await page.goto('http://127.0.0.1:43179/login');
+  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
+  await page.getByLabel('Workspace name', { exact: true }).fill(`Live answer ${id}`);
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
+  await page.getByRole('heading', { name: 'Your workspace is ready' }).waitFor();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('link', { name: 'Open documents' }).click();
+  await page.getByRole('heading', { name: 'Documents', exact: true }).waitFor();
+  await page.getByLabel('Upload document', { exact: true }).setInputFiles({ name: 'live-evidence.txt', mimeType: 'text/plain', buffer: Buffer.from('The Cedar recovery owner is Mira. Atlas uses Apollo. Apollo depends on Beacon. These are synthetic verification statements.') });
+  await page.getByRole('cell', { name: 'completed', exact: true }).waitFor({ timeout: 90000 });
+  await page.getByRole('link', { name: 'Ask knowledge', exact: true }).first().click();
+  await page.getByLabel('Ask a question', { exact: true }).fill('What does Atlas use?');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await page.getByRole('button', { name: /1 live-evidence\.txt/ }).waitFor({ timeout: 60000 });
+  const citation = page.getByRole('button', { name: /1 live-evidence\.txt/ });
+  await citation.click();
+  await page.getByRole('heading', { name: 'Evidence inspector' }).waitFor();
+  await page.locator('blockquote').filter({ hasText: 'Atlas uses Apollo' }).waitFor();
+  await page.screenshot({ path: 'audit/phase4/screenshots/live-generated-answer.png', fullPage: true });
+  await page.keyboard.press('Escape');
+  assert.equal(await citation.evaluate(element => document.activeElement === element), true);
+  await page.getByRole('link', { name: 'Knowledge graph', exact: true }).click();
+  await page.getByRole('heading', { name: 'Atlas', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Ask knowledge', exact: true }).first().click();
+  await page.getByRole('button', { name: /1 live-evidence\.txt/ }).waitFor();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('link', { name: 'Ask knowledge', exact: true }).first().click();
+  await page.getByRole('button', { name: /1 live-evidence\.txt/ }).waitFor();
+  assert.deepEqual(errors, []);
+  console.log('PASS: live upload, indexing, Gemini answer, inspected citation, graph and saved history');
+} finally {
+  await browser.close();
+}

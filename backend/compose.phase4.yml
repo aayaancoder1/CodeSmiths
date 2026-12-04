@@ -1,0 +1,56 @@
+name: codesmiths-phase4-local
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: codesmiths_test
+      POSTGRES_PASSWORD: ${P4_POSTGRES_PASSWORD:?Generate local .env first}
+      POSTGRES_DB: codesmiths_test
+    ports:
+      - 127.0.0.1:15432:5432
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U codesmiths_test -d codesmiths_test']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    environment:
+      P4_REDIS_PASSWORD: ${P4_REDIS_PASSWORD:?Generate local .env first}
+    command: [sh, -c, 'exec redis-server --requirepass "$${P4_REDIS_PASSWORD}" --appendonly yes']
+    ports:
+      - 127.0.0.1:16379:6379
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli -a "$${P4_REDIS_PASSWORD}" ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - 127.0.0.1:16333:6333
+    volumes:
+      - qdrant:/qdrant/storage
+
+  neo4j:
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: neo4j/${P4_NEO4J_PASSWORD:?Generate local .env first}
+    ports:
+      - 127.0.0.1:17474:7474
+      - 127.0.0.1:17687:7687
+    volumes:
+      - neo4j_data:/data
+
+volumes:
+  postgres:
+  redis:
+  qdrant:
+  neo4j_data:

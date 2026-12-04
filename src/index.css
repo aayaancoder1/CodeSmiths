@@ -2,72 +2,147 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-  /* Toast slide-in animation */
-  .animate-slide-in {
-    animation: slideInRight 0.25s ease-out both;
-  }
-
-  @keyframes slideInRight {
-    from {
-      opacity: 0;
-      transform: translateX(1.5rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  /* Hide scrollbar while preserving scroll functionality */
-  .scrollbar-none {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;     /* Firefox */
-  }
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;             /* Chrome, Safari, Opera */
-  }
+/* RGB channels keep Tailwind opacity utilities theme aware. Each palette is
+   composed for its own viewing conditions. */
+:root {
+  color-scheme: light;
+  --brand-50: 238 248 246;
+  --brand-100: 214 239 234;
+  --brand-200: 173 220 212;
+  --brand-300: 119 191 178;
+  --brand-400: 70 157 142;
+  --brand-500: 31 122 109;
+  --brand-600: 17 101 91;
+  --brand-700: 15 80 73;
+  --brand-800: 15 62 58;
+  --brand-900: 12 48 46;
+  --brand-950: 8 35 34;
+  --ui-bg: 247 248 246;
+  --ui-surface: 255 255 253;
+  --ui-surface-hover: 239 243 240;
+  --ui-border: 214 223 217;
+  --ui-border-hover: 176 194 183;
+  --ui-divider: 229 234 230;
+  --ui-text-primary: 27 45 42;
+  --ui-text-secondary: 73 91 85;
+  --ui-text-tertiary: 99 116 108;
+  --ui-text-disabled: 135 149 141;
+  --ui-success-bg: 226 245 235;
+  --ui-success-border: 158 214 179;
+  --ui-success-text: 22 104 63;
+  --ui-success-solid: 29 122 73;
+  --ui-warning-bg: 253 243 222;
+  --ui-warning-border: 233 199 135;
+  --ui-warning-text: 132 83 17;
+  --ui-warning-solid: 170 108 23;
+  --ui-danger-bg: 253 235 231;
+  --ui-danger-border: 236 175 163;
+  --ui-danger-text: 157 57 46;
+  --ui-danger-solid: 187 71 57;
+  --ui-info-bg: 228 241 247;
+  --ui-info-border: 160 205 225;
+  --ui-info-text: 30 97 128;
+  --ui-info-solid: 41 118 151;
+  --focus-ring: #187b6c;
+  --accent-contrast: #ffffff;
 }
 
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --brand-50: 223 247 241;
+  --brand-100: 190 234 221;
+  --brand-200: 145 215 196;
+  --brand-300: 101 192 169;
+  --brand-400: 68 165 142;
+  --brand-500: 61 192 160;
+  --brand-600: 41 151 126;
+  --brand-700: 29 115 97;
+  --brand-800: 22 83 72;
+  --brand-900: 16 59 53;
+  --brand-950: 9 39 37;
+  --ui-bg: 15 23 25;
+  --ui-surface: 22 32 34;
+  --ui-surface-hover: 34 46 47;
+  --ui-border: 51 68 67;
+  --ui-border-hover: 79 103 99;
+  --ui-divider: 40 55 54;
+  --ui-text-primary: 235 243 238;
+  --ui-text-secondary: 173 193 181;
+  --ui-text-tertiary: 137 163 149;
+  --ui-text-disabled: 103 126 114;
+  --ui-success-bg: 21 60 44;
+  --ui-success-border: 43 111 76;
+  --ui-success-text: 125 222 166;
+  --ui-success-solid: 57 174 111;
+  --ui-warning-bg: 65 50 27;
+  --ui-warning-border: 118 91 47;
+  --ui-warning-text: 242 199 122;
+  --ui-warning-solid: 207 152 66;
+  --ui-danger-bg: 67 36 36;
+  --ui-danger-border: 122 65 60;
+  --ui-danger-text: 246 164 151;
+  --ui-danger-solid: 214 102 88;
+  --ui-info-bg: 25 51 63;
+  --ui-info-border: 52 102 119;
+  --ui-info-text: 139 207 230;
+  --ui-info-solid: 73 162 193;
+  --focus-ring: #74d5b8;
+  --accent-contrast: #09211c;
+}
+
+:root, html[data-theme='dark'] {
+  --canvas: rgb(var(--ui-bg));
+  --surface: rgb(var(--ui-surface));
+  --surface-raised: rgb(var(--ui-surface-hover));
+  --text-primary: rgb(var(--ui-text-primary));
+  --text-secondary: rgb(var(--ui-text-secondary));
+  --text-tertiary: rgb(var(--ui-text-tertiary));
+  --border: rgb(var(--ui-border));
+  --accent: rgb(var(--brand-600));
+  --semantic-success: rgb(var(--ui-success-text));
+  --semantic-warning: rgb(var(--ui-warning-text));
+  --semantic-danger: rgb(var(--ui-danger-text));
+  --semantic-info: rgb(var(--ui-info-text));
+}
+
+html[data-theme='dark'] { --accent: rgb(var(--brand-500)); }
+
 @layer base {
+  html { background: var(--canvas); }
   body {
-    @apply bg-ui-bg text-ui-text-primary antialiased selection:bg-brand-500/30 selection:text-white font-sans;
+    @apply min-h-screen font-sans antialiased bg-ui-bg text-ui-text-primary;
+    accent-color: var(--accent);
   }
+  ::selection { background: rgb(var(--brand-300) / 0.38); color: var(--text-primary); }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .typography-display { @apply text-4xl sm:text-5xl font-extrabold tracking-tight text-ui-text-primary leading-tight; }
+  .typography-h1 { @apply text-3xl font-extrabold tracking-tight text-ui-text-primary leading-snug; }
+  .typography-h2 { @apply text-2xl font-bold tracking-tight text-ui-text-primary leading-snug; }
+  .typography-h3 { @apply text-xl font-bold text-ui-text-primary leading-normal; }
+  .typography-h4 { @apply text-lg font-semibold text-ui-text-secondary leading-normal; }
+  .typography-body { @apply text-sm leading-relaxed text-ui-text-secondary; }
+  .typography-small { @apply text-xs leading-normal text-ui-text-secondary; }
+  .typography-caption { @apply text-[10px] uppercase font-bold tracking-widest text-ui-text-tertiary; }
+  .typography-button { @apply text-sm font-semibold tracking-wide; }
+  .typography-label { @apply text-xs font-semibold uppercase tracking-wider text-ui-text-secondary; }
+  .focus-ring { @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ui-bg; }
+}
 
-  /* Typography Design Tokens */
-  .typography-display {
-    @apply text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight;
+@layer utilities {
+  .animate-slide-in { animation: slideInRight 0.25s ease-out both; }
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(1.5rem); }
+    to { opacity: 1; transform: translateX(0); }
   }
-  .typography-h1 {
-    @apply text-3xl font-extrabold tracking-tight text-white leading-snug;
-  }
-  .typography-h2 {
-    @apply text-2xl font-bold tracking-tight text-white leading-snug;
-  }
-  .typography-h3 {
-    @apply text-xl font-bold text-slate-100 leading-normal;
-  }
-  .typography-h4 {
-    @apply text-lg font-semibold text-slate-200 leading-normal;
-  }
-  .typography-body {
-    @apply text-sm leading-relaxed text-ui-text-secondary;
-  }
-  .typography-small {
-    @apply text-xs leading-normal text-ui-text-secondary;
-  }
-  .typography-caption {
-    @apply text-[10px] uppercase font-bold tracking-widest text-ui-text-tertiary;
-  }
-  .typography-button {
-    @apply text-sm font-semibold tracking-wide;
-  }
-  .typography-label {
-    @apply text-xs font-semibold uppercase tracking-wider text-ui-text-secondary;
-  }
+  .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
 
-  /* Focus outline utility styles for keyboard navigation */
-  .focus-ring {
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ui-bg;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,50 +1,50 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
+import { BookOpen, Compass, FileSearch, Files, Network, Route, Users, X } from 'lucide-react';
+import BrandMark from '../Brand/BrandMark';
+import { useSession } from '../../context/SessionContext';
 
-const Sidebar = ({ className = '' }) => {
-  const menuItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: '📊' },
-    { name: 'AI Brain Chat', path: '/chat', icon: '💬' },
-    { name: 'Knowledge Graph', path: '/knowledge-graph', icon: '🕸️' },
-    { name: 'How It Works', path: '/how-it-works', icon: 'ℹ️' },
-  ];
+const items = [
+  { label: 'Overview', path: '/dashboard', icon: Compass },
+  { label: 'Ask knowledge', path: '/chat', icon: FileSearch },
+  { label: 'Documents', path: '/documents', icon: Files },
+  { label: 'Knowledge graph', path: '/knowledge-graph', icon: Network },
+  { label: 'How it works', path: '/how-it-works', icon: BookOpen },
+];
 
-  return (
-    <aside className={`w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 ${className}`}>
-      {/* Brand Logo Header */}
-      <div className="h-16 flex items-center px-6 border-b border-slate-800">
-        <span className="text-lg font-bold text-white tracking-wider flex items-center gap-2">
-          <span>🛠️</span> CodeSmiths
-        </span>
+export default function Sidebar({ open, onClose }) {
+  const { account } = useSession();
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.activeElement;
+    ref.current?.querySelector('button')?.focus();
+    const keydown = (event) => {
+      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Tab') return;
+      const focusables = [...ref.current.querySelectorAll('button, a')];
+      const first = focusables[0], last = focusables.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', keydown);
+    return () => { document.removeEventListener('keydown', keydown); previous?.focus?.(); };
+  }, [open, onClose]);
+
+  return <>
+    {open && <button className="fixed inset-0 z-30 bg-black/45 lg:hidden" aria-label="Close navigation" onClick={onClose} />}
+    <aside ref={ref} aria-label="Workspace navigation" className={`fixed inset-y-0 left-0 z-40 flex w-[min(19rem,86vw)] flex-col border-r border-ui-border bg-ui-surface lg:static lg:w-60 lg:translate-x-0 lg:visible ${open ? 'translate-x-0 visible' : '-translate-x-full invisible'} transition-transform duration-200 ease-out lg:transition-none`}>
+      <div className="flex h-20 items-center justify-between gap-3 border-b border-ui-border px-5">
+        <NavLink to="/dashboard" onClick={onClose} className="flex items-center gap-3 text-ui-text-primary no-underline" aria-label="CodeSmiths overview"><BrandMark size={36} /><span className="font-semibold tracking-tight text-lg">CodeSmiths</span></NavLink>
+        <button type="button" onClick={onClose} className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ui-text-secondary hover:bg-ui-surface-raised lg:hidden" aria-label="Close navigation"><X size={19}/></button>
       </div>
-
-      {/* Navigation Links */}
-      <nav className="flex-grow p-4 space-y-1">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              `flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                isActive
-                  ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/20'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-              }`
-            }
-          >
-            <span className="text-lg mr-3 select-none">{item.icon}</span>
-            {item.name}
-          </NavLink>
-        ))}
+      <div className="px-5 pt-6 pb-4"><div className="text-[11px] font-semibold uppercase tracking-[.1em] text-ui-text-secondary">{account ? 'Local workspace' : 'Demo workspace'}</div><div className="mt-1 break-words text-sm font-medium text-ui-text-primary">{account?.workspace_name || 'Northstar Operations'}</div><p className="mt-1 break-words text-xs leading-5 text-ui-text-secondary">{account?.email || 'Synthetic incident data · no account'}</p></div>
+      <nav className="flex-1 space-y-1 px-3" aria-label="Primary">
+        {items.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition-colors duration-100 ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Icon size={18} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span></NavLink>)}
+        {account && <NavLink to="/onboarding" onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Route size={18} strokeWidth={1.8} aria-hidden="true"/><span>Workspace setup</span></NavLink>}
+        {account?.is_owner && <NavLink to="/members" onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Users size={18} strokeWidth={1.8} aria-hidden="true"/><span>Members</span></NavLink>}
       </nav>
-
-      {/* Sidebar Footer */}
-      <div className="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
-        v1.0.0 · Thanmayee (Frontend)
-      </div>
+      <div className="border-t border-ui-border px-5 py-5 text-xs leading-5 text-ui-text-secondary">{account ? 'Private local workspace. Inspect source passages before relying on generated answers.' : 'An exploratory demo. Sign in to upload documents and ask questions.'}</div>
     </aside>
-  );
-};
-
-export default Sidebar;
-
+  </>;
+}

@@ -32,7 +32,6 @@ const useAsync = (fn, deps = [], { initialData = null } = {}) => {
 
   useEffect(() => {
     execute();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [execute]);
 
   return { data, loading, error, refetch: execute };

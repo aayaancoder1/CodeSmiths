@@ -6,9 +6,14 @@ into FastAPI. Uses the exact same initialization pattern as test_citations.py.
 """
 import os
 import logging
+from uuid import UUID
 from typing import Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.dependencies.auth import Identity, get_current_identity
+from app.db.session import get_db_session
+from app.services.grounded_answer import ModelUnavailable, answer_question
 
 logger = logging.getLogger(__name__)
 
@@ -123,8 +128,7 @@ def _ensure_initialized():
 
 # --- Endpoint ---
 
-@router.post("/ask", response_model=AskResponse, summary="Ask the GraphRAG pipeline a question")
-async def ask(request: AskRequest):
+async def _legacy_ask(request: AskRequest):
     """
     End-to-end GraphRAG query:
     1. Embed query via SentenceTransformers
@@ -232,8 +236,7 @@ class SystemStats(BaseModel):
     status: str
 
 
-@router.get("/stats", response_model=SystemStats, summary="Get real system and database metrics")
-async def get_stats():
+async def _legacy_stats():
     """
     Query Qdrant and Neo4j for actual document, node, and relationship counts.
     """
@@ -310,8 +313,7 @@ class GraphTopologyResponse(BaseModel):
     edges: list[GraphEdgeInfo]
 
 
-@router.get("/graph", response_model=GraphTopologyResponse, summary="Get full Neo4j knowledge graph topology")
-async def get_graph():
+async def _legacy_graph():
     """
     Fetch all nodes and relationships directly from Neo4j to display in the UI.
     """
@@ -352,4 +354,68 @@ async def get_graph():
         raise HTTPException(status_code=500, detail=f"Error querying graph: {str(e)}")
 
     return GraphTopologyResponse(nodes=nodes, edges=edges)
+
+
+class SecureAskRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+
+
+class EvidenceItem(BaseModel):
+    document_id: UUID
+    document_title: str
+    chunk_id: UUID
+    text: str
+    start_offset: int
+    end_offset: int
+    score: float
+
+
+@router.post("/search", response_model=list[EvidenceItem])
+async def search_sources(request: SecureAskRequest, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    """Return inspectable source excerpts; no answer is synthesized."""
+    from app.services.evidence_search import search_evidence
+    try:
+        return await search_evidence(db, identity.tenant.id, identity.user.id, request.query)
+    except Exception:
+        logger.exception("Evidence search failed")
+        raise HTTPException(status_code=503, detail="Source search is temporarily unavailable") from None
+
+
+@router.post("/ask")
+async def ask(request: SecureAskRequest, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    try:
+        return await answer_question(db, identity.tenant.id, identity.user.id, request.query)
+    except ModelUnavailable:
+        raise HTTPException(status_code=503, detail="Answer generation is unavailable. You can still inspect matching sources.") from None
+    except Exception:
+        logger.exception("Grounded answer failed")
+        raise HTTPException(status_code=503, detail="Answer generation is temporarily unavailable") from None
+
+
+@router.get("/stats")
+async def get_stats(identity: Identity = Depends(get_current_identity)):
+    raise HTTPException(status_code=503, detail="Workspace statistics are unavailable until data sources are tenant scoped")
+
+
+@router.get("/graph")
+async def get_graph(query: str = Query(default="", max_length=200), identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    from app.services.graph_intelligence import search_graph_evidence
+    try:
+        passages = await search_graph_evidence(db, identity.tenant.id, identity.user.id, query, limit=30)
+    except Exception:
+        logger.exception("Authorized graph lookup failed")
+        raise HTTPException(status_code=503, detail="The workspace graph is temporarily unavailable") from None
+    nodes = {}
+    edges = []
+    for passage in passages:
+        source, target = passage["source_entity"], passage["related_entity"]
+        nodes[source.casefold()] = {"id": source.casefold(), "label": source, "type": "entity"}
+        nodes[target.casefold()] = {"id": target.casefold(), "label": target, "type": "entity"}
+        edges.append({
+            "source": source.casefold(), "target": target.casefold(),
+            "relationship": passage["relationship"], "document_id": passage["document_id"],
+            "chunk_id": passage["chunk_id"], "quote": passage["supporting_quote"],
+            "version": passage["version"],
+        })
+    return {"nodes": list(nodes.values()), "edges": edges}
 

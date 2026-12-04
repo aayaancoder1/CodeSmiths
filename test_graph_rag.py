@@ -12,6 +12,9 @@ from backend.rag.service import RagService
 from backend.rag.models import RagRequest
 
 def main():
+    # This legacy fixture deletes every graph node; permit only the disposable Phase 4 instance.
+    if os.environ.get("P4_DISPOSABLE_GRAPH") != "1" or os.environ.get("NEO4J_URI") != "bolt://127.0.0.1:17687":
+        raise RuntimeError("Graph reset requires P4_DISPOSABLE_GRAPH=1 and the isolated local Neo4j URI")
     print("1. Initializing providers and database connections...")
     provider = SentenceTransformerProvider()
     

@@ -1,14 +1,15 @@
 import logging
-from datetime import datetime
 from uuid import UUID
 from typing import List
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.document import Document, DocumentVersion
+from app.models.permission import Permission
+from app.core.context import get_current_tenant_id
 from app.repositories import DocumentRepository, AuditRepository, PermissionRepository
 from app.permissions.engine import PermissionEngine
 from app.audit import AuditService
-from app.events import RedisEventPublisher, IndexingEvent
+from app.models.job import Job
 from app.core.exceptions import PermissionDeniedError, EntityNotFoundError
 
 logger = logging.getLogger(__name__)
@@ -22,7 +23,6 @@ class DocumentService:
         self.doc_repo = DocumentRepository(db)
         self.permission_engine = PermissionEngine(PermissionRepository(db))
         self.audit_service = AuditService(AuditRepository(db))
-        self.publisher = RedisEventPublisher()
 
     async def get_document(self, doc_id: UUID, user_id: UUID) -> Document:
         """Fetch document details, enforcing ACL read access."""
@@ -57,10 +57,17 @@ class DocumentService:
         )
         return active_ver.raw_text
 
-    async def list_documents(self, skip: int = 0, limit: int = 100) -> List[Document]:
-        """Fetch list of documents scoped to the active tenant."""
-        # Note: endpoint checks for tenant scoped access. Global document list filters by tenant.
-        query = select(Document).filter(Document.is_active == True).offset(skip).limit(limit)
+    async def list_documents(self, user_id: UUID, skip: int = 0, limit: int = 100) -> List[Document]:
+        """List only documents readable by the active member."""
+        scopes = await self.permission_engine.get_user_roles_and_scopes(user_id, self.db)
+        query = select(Document).filter(Document.is_active == True)
+        if not ({"admin:all", "document:admin"} & set(scopes)):
+            group_ids = await self.permission_engine.permission_repo.get_user_group_ids(user_id)
+            query = query.join(Permission, Permission.document_id == Document.id).filter(
+                Permission.tenant_id == get_current_tenant_id(),
+                or_(Permission.user_id == user_id, Permission.group_id.in_(group_ids)),
+            ).distinct()
+        query = query.order_by(Document.created_at.desc(), Document.id).offset(skip).limit(limit)
         query = self.doc_repo._apply_tenant_filter(query)
         result = await self.db.execute(query)
         return list(result.scalars().all())
@@ -100,16 +107,11 @@ class DocumentService:
             details={"title": doc.title}
         )
 
-        # 4. Broadcast Delete Event to downstream systems
-        event = IndexingEvent(
-            event_type="document.deleted",
-            document_id=doc.id,
-            source=doc.source,
-            tenant_id=doc.tenant_id,
-            updated_at=datetime.utcnow(),
-            operation="delete",
-            version=doc.current_version
-        )
-        await self.publisher.publish(event)
+        # The vector cleanup job commits atomically with the soft deletion.
+        self.db.add(Job(
+            tenant_id=doc.tenant_id, document_id=doc.id, version=doc.current_version,
+            job_type="document_delete", status="pending",
+        ))
+        await self.db.flush()
 
         return doc

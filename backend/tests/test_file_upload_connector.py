@@ -124,16 +124,6 @@ class TestFileUploadAPIIntegration:
         finally:
             app.dependency_overrides.clear()
 
-        assert response.status_code == 201, f"Error message: {response.text}"
-        data = response.json()
-        assert data["title"] == "test_file.txt"
-        
-        # Verify ingestion was called using mapped ConnectorDocument
-        mock_ingest.ingest_connector_document.assert_called_once()
-        args, kwargs = mock_ingest.ingest_connector_document.call_args
-        conn_doc_arg = args[0]
-        assert isinstance(conn_doc_arg, ConnectorDocument)
-        assert conn_doc_arg.source_id == "test_file.txt"
-        assert conn_doc_arg.title == "Custom Test File"
-        assert conn_doc_arg.content == b"plain text uploaded contents"
-        assert conn_doc_arg.mime_type == "text/plain"
+        # Legacy identity headers must not authenticate a private upload.
+        assert response.status_code == 401
+        mock_ingest.ingest_connector_document.assert_not_called()

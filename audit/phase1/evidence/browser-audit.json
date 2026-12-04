@@ -1,0 +1,382 @@
+[
+  {
+    "size": "desktop",
+    "route": "/login",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "AI Company Brain"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 1440,
+    "viewportWidth": 1440,
+    "visibleNav": [],
+    "buttons": [
+      "Show",
+      "Sign In"
+    ],
+    "errors": []
+  },
+  {
+    "size": "desktop",
+    "route": "/dashboard",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "AI Company Brain"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 1440,
+    "viewportWidth": 1440,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "Query Chat UI 💬",
+      "Ask outage query➔"
+    ],
+    "errors": []
+  },
+  {
+    "size": "desktop",
+    "route": "/chat",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "Corporate Brain AI"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 1440,
+    "viewportWidth": 1440,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "+ New Session",
+      "💬 Payment Outage Investigation",
+      "💡 What caused the payment outage?",
+      "💡 Which service failed?",
+      "💡 What does the Slack thread reference?",
+      "💡 Explain Incident #1001.",
+      "💡 Which documents support the outage analysis?",
+      "Send Query"
+    ],
+    "errors": []
+  },
+  {
+    "size": "desktop",
+    "route": "/knowledge-graph",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "Knowledge Graph Explorer"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 1440,
+    "viewportWidth": 1440,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "↻ Refresh",
+      "+",
+      "-",
+      "Reset"
+    ],
+    "errors": []
+  },
+  {
+    "size": "desktop",
+    "route": "/how-it-works",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "System Architecture & Processing Pipeline"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 1440,
+    "viewportWidth": 1440,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [],
+    "errors": []
+  },
+  {
+    "size": "desktop",
+    "test": "first-tab",
+    "focus": {
+      "tag": "INPUT",
+      "text": "email"
+    }
+  },
+  {
+    "size": "desktop",
+    "test": "login",
+    "outcome": "http://127.0.0.1:3000/dashboard"
+  },
+  {
+    "size": "desktop",
+    "test": "new-session",
+    "url": "http://127.0.0.1:3000/chat",
+    "historyCount": 2
+  },
+  {
+    "size": "tablet",
+    "route": "/login",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "AI Company Brain"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 820,
+    "viewportWidth": 820,
+    "visibleNav": [],
+    "buttons": [
+      "Show",
+      "Sign In"
+    ],
+    "errors": []
+  },
+  {
+    "size": "tablet",
+    "route": "/dashboard",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "AI Company Brain"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 820,
+    "viewportWidth": 820,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "Query Chat UI 💬",
+      "Ask outage query➔"
+    ],
+    "errors": []
+  },
+  {
+    "size": "tablet",
+    "route": "/chat",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "Corporate Brain AI"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 820,
+    "viewportWidth": 820,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "+ New Session",
+      "💬 Payment Outage Investigation",
+      "💡 What caused the payment outage?",
+      "💡 Which service failed?",
+      "💡 What does the Slack thread reference?",
+      "💡 Explain Incident #1001.",
+      "💡 Which documents support the outage analysis?",
+      "Send Query"
+    ],
+    "errors": []
+  },
+  {
+    "size": "tablet",
+    "route": "/knowledge-graph",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "Knowledge Graph Explorer"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 820,
+    "viewportWidth": 820,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "↻ Refresh",
+      "+",
+      "-",
+      "Reset"
+    ],
+    "errors": []
+  },
+  {
+    "size": "tablet",
+    "route": "/how-it-works",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "System Architecture & Processing Pipeline"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 820,
+    "viewportWidth": 820,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [],
+    "errors": []
+  },
+  {
+    "size": "mobile",
+    "route": "/login",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "AI Company Brain"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 390,
+    "viewportWidth": 390,
+    "visibleNav": [],
+    "buttons": [
+      "Show",
+      "Sign In"
+    ],
+    "errors": []
+  },
+  {
+    "size": "mobile",
+    "route": "/dashboard",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "AI Company Brain"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 390,
+    "viewportWidth": 390,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "Query Chat UI 💬",
+      "Ask outage query➔"
+    ],
+    "errors": []
+  },
+  {
+    "size": "mobile",
+    "route": "/chat",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "Corporate Brain AI"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 390,
+    "viewportWidth": 390,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "💡 What caused the payment outage?",
+      "💡 Which service failed?",
+      "💡 What does the Slack thread reference?",
+      "💡 Explain Incident #1001.",
+      "💡 Which documents support the outage analysis?",
+      "Send Query"
+    ],
+    "errors": []
+  },
+  {
+    "size": "mobile",
+    "route": "/knowledge-graph",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "Knowledge Graph Explorer"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 390,
+    "viewportWidth": 390,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [
+      "↻ Refresh",
+      "+",
+      "-",
+      "Reset"
+    ],
+    "errors": []
+  },
+  {
+    "size": "mobile",
+    "route": "/how-it-works",
+    "http": 200,
+    "title": "CodeSmiths Dashboard",
+    "heading": [
+      "System Architecture & Processing Pipeline"
+    ],
+    "horizontalOverflow": false,
+    "bodyWidth": 390,
+    "viewportWidth": 390,
+    "visibleNav": [
+      "📊Dashboard",
+      "💬AI Brain Chat",
+      "🕸️Knowledge Graph",
+      "ℹ️How It Works",
+      "Home"
+    ],
+    "buttons": [],
+    "errors": []
+  },
+  {
+    "size": "mobile",
+    "test": "graph-touch",
+    "exists": 1,
+    "touchAction": "auto"
+  }
+]

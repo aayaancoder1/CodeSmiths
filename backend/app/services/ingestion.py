@@ -8,9 +8,9 @@ from app.connectors import get_connector_class, ConnectorDocument
 from app.parser import get_parser
 from app.chunking import RecursiveCharacterChunker
 from app.metadata import StandardMetadataExtractor
-from app.events import RedisEventPublisher, IndexingEvent
 from app.repositories import DocumentRepository, AuditRepository
 from app.models.document import Document, DocumentVersion, Chunk
+from app.models.job import Job
 from app.audit import AuditService
 from app.core.exceptions import BrainException
 
@@ -24,23 +24,28 @@ class IngestionService:
         self.db = db
         self.doc_repo = DocumentRepository(db)
         self.audit_service = AuditService(AuditRepository(db))
-        self.publisher = RedisEventPublisher()
         self.chunker = RecursiveCharacterChunker(chunk_size=1000, chunk_overlap=200)
         self.metadata_extractor = StandardMetadataExtractor()
 
-    async def ingest_connector_document(self, conn_doc: ConnectorDocument, source_type: str) -> Document:
+    async def ingest_connector_document(self, conn_doc: ConnectorDocument, source_type: str, existing_document_id: UUID | None = None) -> Document:
         """Processes a single document payload through the full ingestion pipeline."""
         try:
             # 1. Check if document container already exists
-            query_results = await self.db.execute(
-                self.doc_repo._apply_tenant_filter(
-                    self.doc_repo.model.__table__.select().where(
-                        self.doc_repo.model.source == source_type,
-                        self.doc_repo.model.original_filename == conn_doc.title  # Heuristic source check
+            existing_doc_row = None
+            if existing_document_id is not None:
+                existing_doc_row = await self.doc_repo.get(existing_document_id)
+                if not existing_doc_row or not existing_doc_row.is_active or existing_doc_row.source != "upload":
+                    raise ValueError("The upload document is not available for replacement")
+            elif source_type != "upload":
+                query_results = await self.db.execute(
+                    self.doc_repo._apply_tenant_filter(
+                        self.doc_repo.model.__table__.select().where(
+                            self.doc_repo.model.source == source_type,
+                            self.doc_repo.model.original_filename == conn_doc.title
+                        )
                     )
                 )
-            )
-            existing_doc_row = query_results.first()
+                existing_doc_row = query_results.first()
             
             # Extract content hash to detect modifications
             content_hash = hashlib.sha256(conn_doc.content).hexdigest()
@@ -166,17 +171,12 @@ class IngestionService:
                 }
             )
 
-            # 8. Event Broadcast (to inform downstream vector DBs, Neo4j, etc.)
-            event = IndexingEvent(
-                event_type=f"document.{operation}d",
-                document_id=doc.id,
-                source=doc.source,
-                tenant_id=doc.tenant_id,
-                updated_at=datetime.utcnow(),
-                operation=operation,
-                version=new_version_num
-            )
-            await self.publisher.publish(event)
+            # The job commits with the document; workers claim it after commit.
+            self.db.add(Job(
+                tenant_id=doc.tenant_id, document_id=doc.id, version=new_version_num,
+                job_type="document_index", status="pending"
+            ))
+            await self.db.flush()
 
             return doc
 

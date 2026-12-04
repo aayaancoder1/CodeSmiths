@@ -3,6 +3,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.auth import User, Role
+from app.models.document import Document
+from app.core.context import get_current_tenant_id
 from app.repositories.permission import PermissionRepository
 from app.core.exceptions import PermissionDeniedError
 
@@ -22,14 +24,19 @@ class PermissionEngine:
 
     async def get_user_roles_and_scopes(self, user_id: UUID, db: AsyncSession) -> List[str]:
         """Fetch all RBAC scopes associated with a user through direct roles."""
-        query = select(User).filter(User.id == user_id)
+        tenant_id = get_current_tenant_id()
+        if not tenant_id:
+            raise PermissionDeniedError("Tenant context is required")
+        query = select(User).filter(User.id == user_id, User.tenant_id == tenant_id, User.is_active)
         result = await db.execute(query)
         user = result.scalars().first()
-        if not user or not user.is_active:
-            return []
+        if not user:
+            raise PermissionDeniedError("Active membership is required")
 
         scopes = []
         for role in user.roles:
+            if role.tenant_id != tenant_id:
+                continue
             scopes.extend(role.scopes)
         return list(set(scopes))
 
@@ -42,6 +49,13 @@ class PermissionEngine:
         """
         if required_level not in PERMISSION_LEVELS:
             raise ValueError(f"Invalid required permission level: '{required_level}'")
+
+        tenant_id = get_current_tenant_id()
+        if not tenant_id:
+            raise PermissionDeniedError("Tenant context is required")
+        result = await db.execute(select(Document.id).where(Document.id == document_id, Document.tenant_id == tenant_id, Document.is_active))
+        if result.scalar_one_or_none() is None:
+            raise PermissionDeniedError("Document is not accessible")
 
         # 1. RBAC Check (System Administrator Bypass)
         scopes = await self.get_user_roles_and_scopes(user_id, db)

@@ -20,6 +20,8 @@ from app.api.permissions import router as permissions_router
 from app.api.audit import router as audit_router
 from app.api.jobs import router as jobs_router
 from app.api.ask import router as ask_router
+from app.api.auth import router as auth_router
+from app.api.conversations import router as conversations_router
 from app.middleware.tenant import RequestContextMiddleware
 
 # Configure basic logging formatting suited for enterprise debugging
@@ -110,6 +112,8 @@ async def generic_brain_exception_handler(request: Request, exc: BrainException)
 
 # Register API Routers
 app.include_router(health_router)
+app.include_router(auth_router)
+app.include_router(conversations_router)
 app.include_router(documents_router)
 app.include_router(connectors_router)
 app.include_router(permissions_router)

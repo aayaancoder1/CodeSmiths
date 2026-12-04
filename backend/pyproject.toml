@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Enterprise Knowledge Platform Backend"
 authors = ["AI Company Brain Team"]
 readme = "README.md"
+packages = [{include = "app"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
@@ -21,7 +22,10 @@ pypdf = "^4.2.0"
 python-docx = "^1.1.2"
 markdown = "^3.6"
 pyjwt = "^2.8.0"
+pwdlib = {extras = ["argon2"], version = "^0.4.2"}
 cryptography = "^42.0.8"
+qdrant-client = {extras = ["fastembed"], version = ">=1.15,<1.17"}
+neo4j = ">=5.26,<6"
 prometheus-client = "^0.20.0"
 
 [tool.poetry.group.dev.dependencies]

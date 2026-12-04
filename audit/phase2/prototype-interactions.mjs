@@ -1,0 +1,13 @@
+import { chromium } from '../phase1/tooling/node_modules/playwright/index.mjs';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+const browser=await chromium.launch({headless:true,executablePath:'C:/Users/aayaa/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe'}),page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+await page.goto('file:///'+path.resolve('audit/phase2/prototypes/index.html').replaceAll('\\','/'));
+const out=[];
+await page.locator('#try-signin').tap();out.push({step:'sign-in example',heading:await page.locator('h1').innerText()});
+await page.locator('#demo-email').fill('analyst@example.invalid');await page.locator('#go-overview').tap();out.push({step:'continue',heading:await page.locator('h1').innerText()});
+await page.locator('#menu').tap();await page.locator('#new-workspace').tap().catch(async()=>{await page.locator('#workspace-button').tap();await page.locator('#new-workspace').tap()});
+await page.locator('#workspace-name').fill('Sample Team');await page.locator('#create-workspace').tap();out.push({step:'workspace',heading:await page.locator('h1').innerText()});
+await page.locator('#go-ask').tap();await page.locator('#sample-query').tap();await page.locator('#open-source').tap();out.push({step:'evidence dialog',open:await page.locator('#modal').evaluate(e=>e.open)});await page.locator('#modal .close').tap();
+await page.locator('#menu').tap();await page.locator('[data-screen=documents]').tap();await page.locator('#upload').tap();out.push({step:'upload disclaimer',copy:await page.locator('#modal-copy').innerText()});
+await fs.writeFile('audit/phase2/prototype-interactions.json',JSON.stringify(out,null,2));await browser.close();console.log(out);

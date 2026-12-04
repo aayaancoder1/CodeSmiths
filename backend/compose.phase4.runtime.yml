@@ -1,0 +1,59 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.phase4
+    environment: &backend_environment
+      POSTGRES_USER: codesmiths_test
+      POSTGRES_PASSWORD: ${P4_POSTGRES_PASSWORD:?Generate local .env first}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: codesmiths_test
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${P4_REDIS_PASSWORD:?Generate local .env first}
+      QDRANT_URL: http://qdrant:6333
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${P4_NEO4J_PASSWORD:?Generate local .env first}
+      SECRET_KEY: ${SECRET_KEY:?Generate local .env first}
+      STORAGE_DIR: /data/storage
+      EMBEDDING_CACHE_DIR: /data/model-cache
+      ENVIRONMENT: testing
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - 127.0.0.1:18002:8000
+    volumes:
+      - backend_data:/data
+      - ./app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_started
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.phase4
+    command: python -m app.workers.document_index
+    environment:
+      <<: *backend_environment
+      GEMINI_API_KEY: ""
+    volumes:
+      - backend_data:/data
+      - ./app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_started
+
+volumes:
+  backend_data:

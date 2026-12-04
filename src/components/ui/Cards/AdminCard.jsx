@@ -4,7 +4,6 @@ import Card from './Card';
 const AdminCard = ({
   name,
   role,
-  avatarUrl,
   initials = 'US',
   status = 'active', // 'active' | 'suspended'
   actions,

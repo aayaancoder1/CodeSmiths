@@ -20,8 +20,10 @@ class DocumentResponse(BaseModel):
 
 class DocumentUploadResponse(BaseModel):
     """Schema representing successful manual document ingestion."""
-    message: str = "Document uploaded and ingested successfully."
+    message: str = "Document uploaded. Indexing is pending."
     document_id: uuid.UUID
+    indexing_job_id: uuid.UUID
+    indexing_status: str = "pending"
     title: str
     version: int
     chunks_count: int

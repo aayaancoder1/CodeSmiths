@@ -7,7 +7,7 @@ export const analyticsService = {
    * @param {string} range - e.g. '7d', '30d'
    * @returns {Promise<any>}
    */
-  async getTelemetryStats(range = '7d') {
+  async getTelemetryStats() {
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({

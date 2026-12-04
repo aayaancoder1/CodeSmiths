@@ -1,0 +1,740 @@
+[
+  {
+    "direction": "ledger",
+    "size": "desktop",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Northstar Operations"
+  },
+  {
+    "direction": "ledger",
+    "size": "desktop",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "ledger",
+    "size": "desktop",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "desktop",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "ledger",
+    "size": "desktop",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "ledger",
+    "size": "desktop",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "ledger",
+    "size": "laptop",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Northstar Operations"
+  },
+  {
+    "direction": "ledger",
+    "size": "laptop",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "ledger",
+    "size": "laptop",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "laptop",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "ledger",
+    "size": "laptop",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "ledger",
+    "size": "laptop",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Northstar Operations"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "ledger",
+    "size": "tablet",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Northstar Operations"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "ledger",
+    "size": "mobile",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Northstar Operations"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "ledger",
+    "size": "small",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "desktop",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Explore the knowledge map"
+  },
+  {
+    "direction": "atlas",
+    "size": "desktop",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "atlas",
+    "size": "desktop",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "desktop",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "atlas",
+    "size": "desktop",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "atlas",
+    "size": "desktop",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "atlas",
+    "size": "laptop",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Explore the knowledge map"
+  },
+  {
+    "direction": "atlas",
+    "size": "laptop",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "atlas",
+    "size": "laptop",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "laptop",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "atlas",
+    "size": "laptop",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "atlas",
+    "size": "laptop",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Explore the knowledge map"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "atlas",
+    "size": "tablet",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Explore the knowledge map"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "atlas",
+    "size": "mobile",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Explore the knowledge map"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "atlas",
+    "size": "small",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "desktop",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Investigation journal"
+  },
+  {
+    "direction": "journal",
+    "size": "desktop",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "journal",
+    "size": "desktop",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "desktop",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "journal",
+    "size": "desktop",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "journal",
+    "size": "desktop",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "journal",
+    "size": "laptop",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Investigation journal"
+  },
+  {
+    "direction": "journal",
+    "size": "laptop",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "journal",
+    "size": "laptop",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "laptop",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "journal",
+    "size": "laptop",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "journal",
+    "size": "laptop",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Investigation journal"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "journal",
+    "size": "tablet",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Investigation journal"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "journal",
+    "size": "mobile",
+    "test": "navigation",
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "screen": "overview",
+    "overflow": false,
+    "heading": "Investigation journal"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "screen": "ask",
+    "overflow": false,
+    "heading": "Ask knowledge"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "screen": "documents",
+    "overflow": false,
+    "heading": "Documents"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "screen": "graph",
+    "overflow": false,
+    "heading": "Knowledge graph"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "screen": "onboarding",
+    "overflow": false,
+    "heading": "Create a workspace"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "screen": "welcome",
+    "overflow": false,
+    "heading": "Welcome to CodeSmiths"
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "test": "menu",
+    "open": true
+  },
+  {
+    "direction": "journal",
+    "size": "small",
+    "test": "navigation",
+    "heading": "Documents"
+  }
+]

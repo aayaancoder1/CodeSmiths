@@ -1,6 +1,7 @@
 import os
+from pathlib import Path
 from typing import Literal
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,7 +28,17 @@ class Settings(BaseSettings):
         description="Key used for JWT token signing"
     )
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60, ge=5, le=1440)
+
+    @model_validator(mode="after")
+    def reject_production_defaults(self):
+        if self.ENVIRONMENT == "production" and (
+            self.SECRET_KEY == "SUPER_SECRET_CHANGE_ME_IN_PRODUCTION_1234567890"
+            or len(self.SECRET_KEY) < 32
+            or self.POSTGRES_PASSWORD == "postgres"
+        ):
+            raise ValueError("Production requires a strong SECRET_KEY and a non-default PostgreSQL password")
+        return self
 
     # Database
     POSTGRES_USER: str = "postgres"
@@ -71,7 +82,12 @@ class Settings(BaseSettings):
         return self.CELERY_RESULT_BACKEND or self.REDIS_URL
 
     # Storage
-    STORAGE_DIR: str = "D:\\Programs\\Projects\CodeSmiths\\backend\\storage"
+    STORAGE_DIR: str = str(Path(__file__).resolve().parents[2] / "storage")
+    QDRANT_URL: str = "http://127.0.0.1:6333"
+    EMBEDDING_CACHE_DIR: str | None = None
+    NEO4J_URI: str = "bolt://127.0.0.1:7687"
+    NEO4J_USER: str = "neo4j"
+    NEO4J_PASSWORD: str | None = None
 
     # Rate Limiting
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 100
