@@ -12,6 +12,11 @@ from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
 
 
+# Conservative floor for the local cosine-similarity embedding model. Reassess
+# with a larger labeled corpus before treating it as a calibrated confidence score.
+MIN_RETRIEVAL_SCORE = 0.55
+
+
 def _vector_candidates(query: str, tenant_id: UUID) -> list[tuple[UUID, float]]:
     from qdrant_client import models
     from app.services.vector_index import COLLECTION, local_index_clients
@@ -31,6 +36,8 @@ def _vector_candidates(query: str, tenant_id: UUID) -> list[tuple[UUID, float]]:
     candidates = []
     for point in points:
         try:
+            if point.score < MIN_RETRIEVAL_SCORE:
+                continue
             payload = point.payload or {}
             if payload.get("tenant_id") != str(tenant_id):
                 continue
