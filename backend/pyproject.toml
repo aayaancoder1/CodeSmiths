@@ -22,7 +22,7 @@ dependencies = [
   "pyjwt==2.15.1",
   "pwdlib[argon2]==0.4.2",
   "cryptography==51.0.1",
-  "qdrant-client[fastembed]==1.16.2",
+  "qdrant-client[fastembed]==1.20.0",
   "neo4j==5.28.8",
   "prometheus-client==0.20.0",
 ]
