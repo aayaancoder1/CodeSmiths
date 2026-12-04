@@ -27,12 +27,16 @@ class IngestionService:
         self.chunker = RecursiveCharacterChunker(chunk_size=1000, chunk_overlap=200)
         self.metadata_extractor = StandardMetadataExtractor()
 
-    async def ingest_connector_document(self, conn_doc: ConnectorDocument, source_type: str) -> Document:
+    async def ingest_connector_document(self, conn_doc: ConnectorDocument, source_type: str, existing_document_id: UUID | None = None) -> Document:
         """Processes a single document payload through the full ingestion pipeline."""
         try:
             # 1. Check if document container already exists
             existing_doc_row = None
-            if source_type != "upload":
+            if existing_document_id is not None:
+                existing_doc_row = await self.doc_repo.get(existing_document_id)
+                if not existing_doc_row or not existing_doc_row.is_active or existing_doc_row.source != "upload":
+                    raise ValueError("The upload document is not available for replacement")
+            elif source_type != "upload":
                 query_results = await self.db.execute(
                     self.doc_repo._apply_tenant_filter(
                         self.doc_repo.model.__table__.select().where(
