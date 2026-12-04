@@ -2,7 +2,6 @@ import uuid
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.dependencies.context import get_tenant_id
-from app.connectors import CONNECTOR_REGISTRY
 
 router = APIRouter(prefix="/connectors", tags=["Connectors"])
 
@@ -14,8 +13,8 @@ router = APIRouter(prefix="/connectors", tags=["Connectors"])
     description="Retrieve list of all registered connector integration source keys."
 )
 async def list_connectors(tenant_id: uuid.UUID = Depends(get_tenant_id)):
-    """Returns registry keys for configured connectable systems (Google Drive, Notion, Slack, Jira)."""
-    return list(CONNECTOR_REGISTRY.keys())
+    """Only manual upload is available until external connector auth is secured."""
+    return ["file_upload"]
 
 
 @router.post(
