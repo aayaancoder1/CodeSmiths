@@ -33,7 +33,7 @@ async def test_job_metadata_requires_document_acl():
         db.add(doc)
         await db.flush()
         job = Job(tenant_id=tenant.id, document_id=doc.id, version=1, job_type="document_index", status="pending")
-        db.add_all([job, Permission(tenant_id=tenant.id, document_id=doc.id, user_id=users[0].id, level="read")])
+        db.add_all([job, Permission(tenant_id=tenant.id, document_id=doc.id, user_id=users[0].id, level="write")])
         await db.commit()
         headers = [{"Authorization": "Bearer " + issue_token(user.id, session.id, session.expires_at)} for user, session in zip(users, sessions)]
         try:
@@ -43,6 +43,14 @@ async def test_job_metadata_requires_document_acl():
                 assert any(item["id"] == str(job.id) for item in (await client.get("/jobs/status", headers=headers[0])).json())
                 assert (await client.get(f"/jobs/{job.id}", headers=headers[1])).status_code == 404
                 assert all(item["id"] != str(job.id) for item in (await client.get("/jobs/status", headers=headers[1])).json())
+                job.status = "failed"
+                job.attempts = 3
+                job.error_message = "Synthetic worker failure"
+                await db.commit()
+                assert (await client.post(f"/jobs/{job.id}/retry", headers=headers[1])).status_code == 404
+                retried = await client.post(f"/jobs/{job.id}/retry", headers=headers[0])
+                assert retried.status_code == 200 and retried.json()["status"] == "pending" and retried.json()["attempts"] == 0, retried.text
+                assert (await client.post(f"/jobs/{job.id}/retry", headers=headers[0])).status_code == 409
         finally:
             await db.execute(delete(Permission).where(Permission.document_id == doc.id))
             await db.execute(delete(Job).where(Job.id == job.id))
