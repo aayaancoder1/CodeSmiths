@@ -1,4 +1,5 @@
 from uuid import uuid4
+from urllib.error import HTTPError
 
 import pytest
 
@@ -104,3 +105,24 @@ async def test_graph_outage_uses_authorized_vector_evidence(monkeypatch):
     result = await service.answer_question(None, uuid4(), uuid4(), "Who owns recovery?")
     assert result["status"] == "answered" and result["telemetry"]["graph_status"] == "unavailable"
     assert result["citations"][0]["chunk_id"] == str(passage["chunk_id"])
+
+
+def test_exact_quote_field_is_validated_against_source_text():
+    source = {"document_id": uuid4(), "document_title": "Fixture", "chunk_id": uuid4(),
+              "text": "Mira owns the Harbor release.", "start_offset": 0, "end_offset": 30}
+    valid = {"answer": "Mira owns the Harbor release.", "abstain": False,
+             "citations": [{"source_id": "S1", "exact_quote": "Mira owns the Harbor release."}]}
+    answer, citations, status = service._validated_answer(valid, {"S1": source})
+    assert status == "answered" and citations[0]["quote"] == source["text"] and answer == valid["answer"]
+    invalid = {**valid, "citations": [{"source_id": "S1", "exact_quote": "Mira owns a different release."}]}
+    assert service._validated_answer(invalid, {"S1": source})[2] == "insufficient_evidence"
+
+
+@pytest.mark.parametrize("error", [TimeoutError("synthetic timeout"),
+                                   HTTPError("https://example.invalid", 429, "rate limited", {}, None)])
+def test_model_timeout_and_rate_limit_fail_closed(monkeypatch, error):
+    def unavailable(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(service, "urlopen", unavailable)
+    with pytest.raises(service.ModelUnavailable):
+        service._call_gemini("synthetic question", "synthetic-test-key")

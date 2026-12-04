@@ -60,7 +60,7 @@ def _validated_answer(result: dict, sources: dict[str, dict]) -> tuple[str, list
             return ABSTENTION, [], "insufficient_evidence"
         source_id = claim.get("source_id")
         source = sources.get(source_id) if isinstance(source_id, str) else None
-        quote = claim.get("quote")
+        quote = claim.get("quote", claim.get("exact_quote"))
         if not source or not isinstance(quote, str) or len(quote.strip()) < 8 or quote not in source["text"]:
             return ABSTENTION, [], "insufficient_evidence"
         citations.append({
