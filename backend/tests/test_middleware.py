@@ -57,6 +57,14 @@ class TestRequestContextMiddleware:
         parsed = uuid.UUID(request_id)
         assert parsed is not None
 
+    @pytest.mark.parametrize("supplied", ["contains spaces", "braces{7,8}", "x" * 65, "x=y"])
+    def test_untrusted_request_id_is_replaced(self, client, supplied):
+        response = client.get("/ctx", headers={"X-Request-ID": supplied})
+        generated = response.headers["X-Request-ID"]
+        assert generated == response.json()["request_id"]
+        assert generated != supplied
+        assert uuid.UUID(generated)
+
     def test_request_id_always_in_response(self, client):
         """X-Request-ID must always be present in the response regardless of input."""
         for _ in range(3):

@@ -1,5 +1,6 @@
 import uuid
 import logging
+import re
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from fastapi import Request, Response
 from app.core.context import tenant_id_ctx, request_id_ctx
@@ -12,7 +13,8 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         # 1. Correlation/Request ID extraction or generation
-        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        supplied_id = request.headers.get("X-Request-ID", "")
+        request_id = supplied_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", supplied_id) else str(uuid.uuid4())
 
         # Tenant context is populated only after bearer-session validation.
         token_request_id = request_id_ctx.set(request_id)
