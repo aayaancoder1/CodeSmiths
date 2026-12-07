@@ -53,7 +53,7 @@ const Admin = () => {
         description: `${user.name}'s access has been revoked.`,
         variant: 'warning'
       });
-    } catch (err) {
+    } catch {
       addToast({
         message: 'Action Failed',
         description: 'Could not update permissions. Please try again.',
@@ -72,7 +72,7 @@ const Admin = () => {
         description: 'System configuration has been updated successfully.',
         variant: 'success'
       });
-    } catch (err) {
+    } catch {
       addToast({
         message: 'Save Failed',
         description: 'Could not save settings. Please try again.',
