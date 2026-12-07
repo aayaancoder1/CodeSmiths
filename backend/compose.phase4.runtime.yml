@@ -19,6 +19,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Generate local .env first}
       STORAGE_DIR: /data/storage
       EMBEDDING_CACHE_DIR: /data/model-cache
+      HF_HOME: /data/model-cache/huggingface
+      XDG_CACHE_HOME: /data/model-cache/xdg
+      PYTHONDONTWRITEBYTECODE: "1"
       ENVIRONMENT: testing
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
@@ -26,6 +29,14 @@ services:
     volumes:
       - backend_data:/data
       - ./app:/app/app:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -68,6 +79,14 @@ services:
     volumes:
       - backend_data:/data
       - ./app:/app/app:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
     depends_on:
       migrate:
         condition: service_completed_successfully
