@@ -5,6 +5,7 @@ import { workspaceRequest } from '../../services/workspaceApi';
 import './Chat.css';
 
 const base = '/api/conversations';
+const HISTORY_PAGE_SIZE = 50;
 function ExecutionDetails({ telemetry }) {
   if (!telemetry || !Object.keys(telemetry).length) return null;
   return <details className="mt-5 border-t border-ui-border pt-4 text-xs text-ui-text-secondary"><summary className="cursor-pointer font-semibold text-ui-text-primary">Execution details</summary><dl className="mt-3 grid gap-2 sm:grid-cols-2"><div><dt>Authorized passages</dt><dd>{telemetry.source_count ?? 'Unavailable'}</dd></div><div><dt>Vector candidates</dt><dd>{telemetry.vector_count ?? 'Unavailable'}</dd></div><div><dt>Graph candidates</dt><dd>{telemetry.graph_count ?? 'Unavailable'} · {telemetry.graph_status || 'Unknown'}</dd></div><div><dt>Retrieval time</dt><dd>{typeof telemetry.retrieval_ms === 'number' ? `${telemetry.retrieval_ms} ms` : 'Unavailable'}</dd></div><div><dt>Model</dt><dd>{telemetry.model || 'Not called'}</dd></div><div><dt>Model time</dt><dd>{typeof telemetry.model_ms === 'number' ? `${telemetry.model_ms} ms` : 'Not measured'}</dd></div></dl><p className="mt-3">These are observed execution measurements, not a confidence score or private model reasoning.</p></details>;
@@ -12,6 +13,8 @@ function ExecutionDetails({ telemetry }) {
 
 export default function WorkspaceChat() {
   const [conversations, setConversations] = useState([]);
+  const [historyMore, setHistoryMore] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [activeId, setActiveId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -56,7 +59,7 @@ export default function WorkspaceChat() {
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
-    workspaceRequest(base, { signal: controller.signal }).then(items => { if (!mounted.current || controller.signal.aborted) return; setConversations(items); setLoading(false); if (items.length) open(items[0].id); }).catch(cause => { if (cause.name !== 'AbortError' && mounted.current) { setError(cause.message); setLoading(false); } });
+    workspaceRequest(`${base}?limit=${HISTORY_PAGE_SIZE + 1}`, { signal: controller.signal }).then(items => { if (!mounted.current || controller.signal.aborted) return; setConversations(items.slice(0, HISTORY_PAGE_SIZE)); setHistoryMore(items.length > HISTORY_PAGE_SIZE); setLoading(false); if (items.length) open(items[0].id); }).catch(cause => { if (cause.name !== 'AbortError' && mounted.current) { setError(cause.message); setLoading(false); } });
     return () => { mounted.current = false; controller.abort(); requestRef.current?.abort(); };
   }, [open]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages.length, pending]);
@@ -96,10 +99,23 @@ export default function WorkspaceChat() {
     catch (cause) { if (mounted.current) setError(cause.message); }
     finally { lock.current = false; if (mounted.current) setLoading(false); }
   };
+  const loadMoreHistory = async () => {
+    if (historyLoading || pending || !historyMore) return;
+    setHistoryLoading(true);
+    try {
+      const next = await workspaceRequest(`${base}?limit=${HISTORY_PAGE_SIZE + 1}&offset=${conversations.length}`);
+      if (mounted.current) {
+        setConversations(items => [...items, ...next.slice(0, HISTORY_PAGE_SIZE).filter(item => !items.some(existing => existing.id === item.id))]);
+        setHistoryMore(next.length > HISTORY_PAGE_SIZE);
+      }
+    } catch (cause) { if (mounted.current) setError(cause.message); }
+    finally { if (mounted.current) setHistoryLoading(false); }
+  };
   return <div className="ask-workspace">
-    <aside className="ask-history" aria-label="Saved conversations"><div className="ask-history-top"><span>Inquiries</span><button type="button" className="ask-icon-button" onClick={fresh} disabled={pending} aria-label="New inquiry"><MessageSquarePlus size={18}/></button></div><p className="ask-history-note">Saved privately to your account. Latest 50 conversations.</p><div className="ask-history-list">{conversations.map(item => <button type="button" disabled={pending} key={item.id} onClick={() => open(item.id)} className={`ask-history-item ${activeId === item.id ? 'is-active' : ''}`}>{item.title}</button>)}</div></aside>
+    <aside className="ask-history" aria-label="Saved conversations"><div className="ask-history-top"><span>Inquiries</span><button type="button" className="ask-icon-button" onClick={fresh} disabled={pending} aria-label="New inquiry"><MessageSquarePlus size={18}/></button></div><p className="ask-history-note">Saved privately to your account. Browse older inquiries below.</p><div className="ask-history-list">{conversations.map(item => <button type="button" disabled={pending} key={item.id} onClick={() => open(item.id)} className={`ask-history-item ${activeId === item.id ? 'is-active' : ''}`}>{item.title}</button>)}</div>{historyMore && <button type="button" className="ask-copy" disabled={historyLoading || pending} onClick={loadMoreHistory}>{historyLoading ? 'Loading inquiries…' : 'Load older inquiries'}</button>}</aside>
     <div className="ask-main"><header className="ask-header"><div><h1>Explore your knowledge</h1><p>Ask questions grounded in the documents you can access.</p></div><button type="button" className="ask-new-mobile" onClick={fresh} disabled={pending}><MessageSquarePlus size={17}/>New</button></header>
       {conversations.length > 0 && <label className="workspace-conversation-select">Saved inquiry<select value={activeId || ''} onChange={event => event.target.value ? open(event.target.value) : fresh()} disabled={pending}><option value="">New inquiry</option>{conversations.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
+      {historyMore && <button type="button" className="workspace-conversation-more ask-copy" disabled={historyLoading || pending} onClick={loadMoreHistory}>{historyLoading ? 'Loading inquiries…' : 'Load older inquiries'}</button>}
       <div className="ask-thread" role="log" aria-label="Current inquiry" aria-live="polite">
         {loading && <p role="status">Loading saved messages…</p>}
         {!loading && !messages.length && <div className="ask-empty"><BookOpen size={26}/><h2>Start with your sources</h2><p>Upload a document, wait for indexing, then ask a question. If generation is unavailable, you can still inspect source passages.</p><Link to="/documents" className="text-ui-accent underline">Open documents and source search</Link></div>}
