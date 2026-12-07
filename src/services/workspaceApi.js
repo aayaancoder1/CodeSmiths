@@ -23,7 +23,7 @@ export async function workspaceRequest(path, { method = 'GET', body, signal, aut
 }
 
 export const workspaceApi = {
-  documents: (signal) => workspaceRequest('/documents?limit=100', { signal }),
+  documents: (signal, skip = 0, limit = 100) => workspaceRequest(`/documents?skip=${skip}&limit=${limit}`, { signal }),
   jobs: (signal) => workspaceRequest('/jobs/status?limit=100', { signal }),
   job: (id, signal) => workspaceRequest(`/jobs/${encodeURIComponent(id)}`, { signal }),
   retryJob: (id) => workspaceRequest(`/jobs/${encodeURIComponent(id)}/retry`, { method: 'POST' }),
