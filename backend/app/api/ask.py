@@ -140,8 +140,8 @@ async def _legacy_ask(request: AskRequest):
     try:
         _ensure_initialized()
     except Exception as e:
-        logger.error(f"Failed to initialize GraphRAG pipeline: {e}")
-        raise HTTPException(status_code=503, detail=f"GraphRAG pipeline initialization failed: {str(e)}")
+        logger.error("Failed to initialize GraphRAG pipeline: %s", type(e).__name__)
+        raise HTTPException(status_code=503, detail="GraphRAG pipeline initialization failed")
 
     try:
         from backend.rag.models import RagRequest as RagRequestModel
@@ -220,8 +220,8 @@ async def _legacy_ask(request: AskRequest):
         )
 
     except Exception as e:
-        logger.error(f"GraphRAG pipeline error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"GraphRAG pipeline error: {str(e)}")
+        logger.error("GraphRAG pipeline error: %s", type(e).__name__)
+        raise HTTPException(status_code=500, detail="GraphRAG pipeline error")
 
 
 class SystemStats(BaseModel):
@@ -243,7 +243,7 @@ async def _legacy_stats():
     try:
         _ensure_initialized()
     except Exception as e:
-        logger.error(f"Failed to initialize database adapters: {e}")
+        logger.error("Failed to initialize database adapters: %s", type(e).__name__)
         return SystemStats(
             vector_db="Qdrant",
             graph_db="Neo4j",
@@ -264,7 +264,7 @@ async def _legacy_stats():
             res = _qdrant_client.client.count(collection_name="company_brain_demo", exact=True)
             documents_count = res.count
     except Exception as e:
-        logger.warning(f"Error querying Qdrant count: {e}")
+        logger.warning("Error querying Qdrant count: %s", type(e).__name__)
 
     # 2. Count Neo4j elements
     nodes_count = 0
@@ -279,7 +279,7 @@ async def _legacy_stats():
             if rels_res:
                 relationships_count = rels_res["count"]
     except Exception as e:
-        logger.warning(f"Error querying Neo4j count: {e}")
+        logger.warning("Error querying Neo4j count: %s", type(e).__name__)
 
     return SystemStats(
         vector_db="Qdrant",
@@ -320,7 +320,7 @@ async def _legacy_graph():
     try:
         _ensure_initialized()
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Database not initialized: {str(e)}")
+        raise HTTPException(status_code=503, detail="Database not initialized")
 
     nodes = []
     edges = []
@@ -350,8 +350,8 @@ async def _legacy_graph():
                     properties=record["props"] or {}
                 ))
     except Exception as e:
-        logger.error(f"Error querying Neo4j graph: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Error querying graph: {str(e)}")
+        logger.error("Error querying Neo4j graph: %s", type(e).__name__)
+        raise HTTPException(status_code=500, detail="Error querying graph")
 
     return GraphTopologyResponse(nodes=nodes, edges=edges)
 
@@ -376,8 +376,8 @@ async def search_sources(request: SecureAskRequest, identity: Identity = Depends
     from app.services.evidence_search import search_evidence
     try:
         return await search_evidence(db, identity.tenant.id, identity.user.id, request.query)
-    except Exception:
-        logger.exception("Evidence search failed")
+    except Exception as exc:
+        logger.error("Evidence search failed: %s", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable") from None
 
 
@@ -387,8 +387,8 @@ async def ask(request: SecureAskRequest, identity: Identity = Depends(get_curren
         return await answer_question(db, identity.tenant.id, identity.user.id, request.query)
     except ModelUnavailable:
         raise HTTPException(status_code=503, detail="Answer generation is unavailable. You can still inspect matching sources.") from None
-    except Exception:
-        logger.exception("Grounded answer failed")
+    except Exception as exc:
+        logger.error("Grounded answer failed: %s", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Answer generation is temporarily unavailable") from None
 
 
@@ -402,8 +402,8 @@ async def get_graph(query: str = Query(default="", max_length=200), identity: Id
     from app.services.graph_intelligence import search_graph_evidence
     try:
         passages = await search_graph_evidence(db, identity.tenant.id, identity.user.id, query, limit=30)
-    except Exception:
-        logger.exception("Authorized graph lookup failed")
+    except Exception as exc:
+        logger.error("Authorized graph lookup failed: %s", type(exc).__name__)
         raise HTTPException(status_code=503, detail="The workspace graph is temporarily unavailable") from None
     nodes = {}
     edges = []

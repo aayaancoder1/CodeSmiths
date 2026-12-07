@@ -236,8 +236,8 @@ async def send_message(conversation_id: UUID, body: MessageInput, identity: Iden
     except HTTPException:
         await db.rollback()
         raise
-    except Exception:
+    except Exception as exc:
         await db.rollback()
-        logger.exception("Conversation answer failed")
+        logger.error("Conversation answer failed: %s", type(exc).__name__)
         raise HTTPException(503, "The answer could not be saved. Retry with the same request ID.") from None
 
