@@ -16,7 +16,10 @@ from app.models.auth import AuthSession, Role, Tenant, User, WorkspaceInvitation
 from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
 from app.services.auth_tokens import hash_password, issue_token, verify_password
-from app.services.auth_rate_limit import clear_login_attempts, limit_login_attempts
+from app.services.auth_rate_limit import (
+    clear_login_attempts, limit_invitation_attempts, limit_login_attempts,
+    limit_registration_attempts,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -92,7 +95,8 @@ def set_session_cookie(response: Response, token: TokenResponse) -> None:
 
 
 @router.post("/register", response_model=TokenResponse, status_code=201)
-async def register(body: RegisterRequest, http_response: Response, db: AsyncSession = Depends(get_db_session)):
+async def register(body: RegisterRequest, request: Request, http_response: Response, db: AsyncSession = Depends(get_db_session)):
+    await limit_registration_attempts(request, str(body.email))
     email = str(body.email).lower()
     name = body.workspace_name.strip()
     if len(name) < 2:
@@ -149,8 +153,9 @@ async def logout(http_response: Response, identity: Identity = Depends(get_curre
 
 
 @router.post("/invitations", response_model=InvitationResponse, status_code=201)
-async def create_invitation(body: InvitationInput, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+async def create_invitation(body: InvitationInput, request: Request, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
     await require_owner(identity, db)
+    await limit_invitation_attempts(request, str(body.email))
     email = str(body.email).lower()
     if (await db.execute(select(User.id).where(func.lower(User.email) == email))).scalar_one_or_none():
         raise HTTPException(status_code=409, detail="An account already uses this email")
@@ -162,7 +167,8 @@ async def create_invitation(body: InvitationInput, identity: Identity = Depends(
 
 
 @router.post("/accept-invitation", response_model=TokenResponse, status_code=201)
-async def accept_invitation(body: AcceptInvitationInput, http_response: Response, db: AsyncSession = Depends(get_db_session)):
+async def accept_invitation(body: AcceptInvitationInput, request: Request, http_response: Response, db: AsyncSession = Depends(get_db_session)):
+    await limit_invitation_attempts(request, str(body.email))
     email = str(body.email).lower()
     digest = sha256(body.invitation_code.encode()).hexdigest()
     invitation = (await db.execute(select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == digest).with_for_update())).scalar_one_or_none()
