@@ -9,3 +9,11 @@ The locked Python **runtime** was exported with `uv export --locked --no-dev --n
 The updated backend passed 122 tests in a separate clean checkout against isolated synthetic PostgreSQL, Redis, Qdrant, and Neo4j services. The Linux API image built from the locked dependencies and imported FastAPI, pypdf, Qdrant Client, and the application successfully. The local worker was paused for the database test run and restarted afterward. Hosted CI for the Python dependency PR remains the final merge gate.
 
 These scanners cover advisories known to their databases at the scan time. The Python command checks the resolved runtime packages, not dev tools, container OS packages, model artifacts, or application code. A zero-advisory result does not establish that the system is secure. Threat modeling, adversarial tests, broader secret scanning, and independent review remain open Phase 5 work.
+
+## Upload format validation and isolation, 7 December 2026
+
+The document-format branch adds DOCX to the existing 10 MB upload path. Before parsing, it checks ZIP structure, presence of `word/document.xml`, entry count, encryption flag and declared uncompressed size (40 MB cap). The focused parser/upload suite passed **21 tests**, including valid generated DOCX, malformed archives and a compressed-content limit case. These checks are a resource bound, not a complete malicious-office-file analysis.
+
+`audit/phase5/tests/document_formats_http_smoke.py` ran against the loopback isolated stack with generated synthetic PDF and DOCX files. Both uploaded, produced readable previews, completed indexing in about **2.05 s** and **2.03 s** in that run, appeared in authorized source search, and were not readable or searchable from a second synthetic workspace. The script deleted its uploaded documents after validation. It does not measure sustained throughput or prove cross-tenant safety for every route.
+
+Playwright created a separate synthetic workspace and uploaded a DOCX through the browser. The indexing row reached `completed`, the notice changed to “Document indexed and ready to search,” and light/dark screenshots at 1440 px and 390 px showed no page-level horizontal overflow. This covers one browser journey; broader accessibility and viewport checks remain open.
