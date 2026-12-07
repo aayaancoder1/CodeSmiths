@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -33,13 +34,22 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def reject_production_defaults(self):
+        origin = urlsplit(self.FRONTEND_ORIGIN)
         if self.ENVIRONMENT == "production" and (
             self.SECRET_KEY == "SUPER_SECRET_CHANGE_ME_IN_PRODUCTION_1234567890"
             or len(self.SECRET_KEY) < 32
             or self.POSTGRES_PASSWORD == "postgres"
-            or self.FRONTEND_ORIGIN == "http://127.0.0.1:43179"
+            or self.DEBUG
+            or origin.scheme != "https"
+            or not origin.hostname
+            or origin.hostname in {"localhost", "127.0.0.1", "::1"}
+            or origin.username is not None
+            or origin.password is not None
+            or origin.path
+            or origin.query
+            or origin.fragment
         ):
-            raise ValueError("Production requires a strong SECRET_KEY, non-default PostgreSQL password, and FRONTEND_ORIGIN")
+            raise ValueError("Production requires strong credentials, DEBUG=false, and a public HTTPS FRONTEND_ORIGIN")
         return self
 
     # Database
