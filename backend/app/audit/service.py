@@ -40,7 +40,7 @@ class AuditService:
             )
         except Exception as db_err:
             # Prevent database failures from blocking the primary flow
-            logger.critical(f"AuditService: Failed to write audit log to database: {db_err}")
+            logger.critical("Audit log database write failed: %s", type(db_err).__name__)
             db_log = None
 
         # 2. Structured JSON Standard Out Logging (for ELK / CloudWatch ingestion)
@@ -53,7 +53,6 @@ class AuditService:
             "operation": operation,
             "status": status,
             "ip_address": ip_address,
-            "details": details,
         }
         
         # Log via logger matching the result status

@@ -84,9 +84,9 @@ async def answer_question(db: AsyncSession, tenant_id: UUID, user_id: UUID, quer
     try:
         from app.services.graph_intelligence import search_graph_evidence
         graph = await search_graph_evidence(db, tenant_id, user_id, query, limit=5)
-    except Exception:
+    except Exception as exc:
         graph_status = "unavailable"
-        logger.warning("Graph-assisted retrieval unavailable", exc_info=True)
+        logger.warning("Graph-assisted retrieval unavailable: %s", type(exc).__name__)
     evidence = []
     seen = set()
     for passage in [*vector[:2], *graph, *vector[2:]]:

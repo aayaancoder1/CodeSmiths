@@ -56,7 +56,7 @@ app.add_middleware(RequestContextMiddleware)
 # Centralized Exception Handlers
 @app.exception_handler(PermissionDeniedError)
 async def permission_denied_exception_handler(request: Request, exc: PermissionDeniedError):
-    logger.warning(f"PermissionDeniedError: {exc.message}")
+    logger.warning("Permission denied")
     return JSONResponse(
         status_code=status.HTTP_403_FORBIDDEN,
         content={"code": exc.code, "message": exc.message, "details": exc.details},
@@ -65,7 +65,7 @@ async def permission_denied_exception_handler(request: Request, exc: PermissionD
 
 @app.exception_handler(EntityNotFoundError)
 async def entity_not_found_exception_handler(request: Request, exc: EntityNotFoundError):
-    logger.info(f"EntityNotFoundError: {exc.message}")
+    logger.info("Entity not found")
     return JSONResponse(
         status_code=status.HTTP_404_NOT_FOUND,
         content={"code": exc.code, "message": exc.message, "details": exc.details},
@@ -74,7 +74,7 @@ async def entity_not_found_exception_handler(request: Request, exc: EntityNotFou
 
 @app.exception_handler(TenantIsolationError)
 async def tenant_isolation_exception_handler(request: Request, exc: TenantIsolationError):
-    logger.critical(f"TenantIsolationError: {exc.message}")
+    logger.critical("Tenant isolation violation")
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"code": exc.code, "message": exc.message, "details": exc.details},
@@ -83,7 +83,7 @@ async def tenant_isolation_exception_handler(request: Request, exc: TenantIsolat
 
 @app.exception_handler(ValidationError)
 async def client_side_brain_exception_handler(request: Request, exc: BrainException):
-    logger.error(f"ClientError ({exc.__class__.__name__}): {exc.message}")
+    logger.error("Validation error: %s", exc.code)
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"code": exc.code, "message": exc.message, "details": exc.details},
@@ -93,7 +93,7 @@ async def client_side_brain_exception_handler(request: Request, exc: BrainExcept
 @app.exception_handler(ConnectorError)
 @app.exception_handler(ParserError)
 async def external_failure_exception_handler(request: Request, exc: BrainException):
-    logger.error("External failure (%s): %s", exc.code, exc.message)
+    logger.error("External failure: %s", exc.code)
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"code": exc.code, "message": "The requested content could not be processed.", "details": {}},
@@ -102,7 +102,7 @@ async def external_failure_exception_handler(request: Request, exc: BrainExcepti
 
 @app.exception_handler(EventPublishError)
 async def server_side_brain_exception_handler(request: Request, exc: BrainException):
-    logger.error(f"ServerError ({exc.__class__.__name__}): {exc.message}")
+    logger.error("Server error: %s", exc.code)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"code": exc.code, "message": "The operation could not be completed.", "details": {}},
@@ -111,7 +111,7 @@ async def server_side_brain_exception_handler(request: Request, exc: BrainExcept
 
 @app.exception_handler(BrainException)
 async def generic_brain_exception_handler(request: Request, exc: BrainException):
-    logger.error(f"BrainException: {exc.message}")
+    logger.error("Backend error: %s", exc.code)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"code": exc.code, "message": "The operation could not be completed.", "details": {}},

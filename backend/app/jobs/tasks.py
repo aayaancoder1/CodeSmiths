@@ -63,11 +63,11 @@ def sync_connector_task(self, tenant_id_str: str, connector_type: str, config: d
                 return {"status": "success", "job_id": str(job.id), "stats": stats}
 
             except Exception as e:
-                logger.error(f"Sync task failed for tenant {tenant_id_str}: {e}")
+                logger.error("Connector sync failed for tenant %s: %s", tenant_id_str, type(e).__name__)
                 await db.rollback()
                 
                 # Update job tables
-                await job_repo.update_job_status(job.id, "failed", error_message=str(e))
+                await job_repo.update_job_status(job.id, "failed", error_message="Connector sync failed")
                 await job_repo.update_connector_sync(connector_type, "failed")
                 await db.commit()
 
