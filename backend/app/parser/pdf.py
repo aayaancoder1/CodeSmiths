@@ -23,7 +23,7 @@ class PDFParser(BaseParser):
                     if text:
                         text_pages.append(text)
                 except Exception as page_err:
-                    logger.warning(f"PDFParser: Skipping page {page_num} due to extraction failure: {page_err}")
+                    logger.warning("PDF page %s extraction failed: %s", page_num, type(page_err).__name__)
             
             return "\n\n".join(text_pages)
         except Exception as e:

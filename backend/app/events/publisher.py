@@ -63,7 +63,7 @@ class RedisEventPublisher(BaseEventPublisher):
             
             logger.info(f"RedisEventPublisher: Published '{event.event_type}' for document {event.document_id} on channel '{self.channel_name}'.")
         except Exception as e:
-            logger.error(f"RedisEventPublisher: Failed to publish event: {e}")
+            logger.error("Event publish failed: %s", type(e).__name__)
             raise EventPublishError(
                 f"Redis failed to broadcast event for document {event.document_id}",
                 details={"original_error": str(e)}

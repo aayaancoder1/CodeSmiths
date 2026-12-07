@@ -181,18 +181,17 @@ class IngestionService:
             return doc
 
         except Exception as e:
-            logger.error(f"IngestionService: Ingestion failed for document '{conn_doc.title}': {e}")
+            logger.error("Ingestion failed: %s", type(e).__name__)
             # Audit log ingestion failure
             await self.audit_service.log_action(
                 operation="document.ingest_failure",
                 status="failure",
                 details={
-                    "title": conn_doc.title,
                     "source": source_type,
-                    "error": str(e)
+                    "error_type": type(e).__name__
                 }
             )
-            raise BrainException(f"Failed to ingest document: {e}", code="INGESTION_PIPELINE_ERROR")
+            raise BrainException("Failed to ingest document.", code="INGESTION_PIPELINE_ERROR") from e
 
     async def sync_connector(self, connector_type: str, config: dict) -> dict:
         """Instantiate external connector integration and run full sync."""
@@ -211,7 +210,7 @@ class IngestionService:
                     await self.ingest_connector_document(doc, connector_type)
                     stats["ingested"] += 1
                 except Exception as doc_err:
-                    logger.error(f"Failed to ingest synced document {doc.title}: {doc_err}")
+                    logger.error("Synced document ingestion failed: %s", type(doc_err).__name__)
                     stats["errors"] += 1
                     # A single document ingestion failure should not stop the synchronization loop
                     continue

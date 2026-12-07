@@ -60,8 +60,8 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
         except JobLeaseLost:
             logger.warning("Document indexing job %s lease was lost", job_id)
             await db.rollback()
-        except Exception:
-            logger.exception("Document indexing job %s failed", job_id)
+        except Exception as exc:
+            logger.error("Document indexing job %s failed: %s", job_id, type(exc).__name__)
             await db.rollback()
             try:
                 await finish_document_job(db, job_id, "Indexing failed; retry scheduled if attempts remain", expected_attempts=attempts)
@@ -79,8 +79,8 @@ async def run_forever() -> None:
     while True:
         try:
             worked = await run_once()
-        except Exception:
-            logger.exception("Document worker could not claim or finish a job; retrying")
+        except Exception as exc:
+            logger.error("Document worker could not claim or finish a job; retrying: %s", type(exc).__name__)
             await asyncio.sleep(2)
             continue
         if not worked:
