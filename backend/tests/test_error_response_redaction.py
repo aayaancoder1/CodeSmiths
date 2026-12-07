@@ -16,7 +16,7 @@ from app.main import external_failure_exception_handler, generic_brain_exception
     ],
 )
 @pytest.mark.asyncio
-async def test_internal_error_text_is_not_returned(error, handler, expected_status):
+async def test_internal_error_text_is_not_returned(error, handler, expected_status, caplog):
     response = await handler(None, error)
     body = json.loads(response.body)
 
@@ -24,3 +24,4 @@ async def test_internal_error_text_is_not_returned(error, handler, expected_stat
     assert body["code"] == error.code
     assert body["details"] == {}
     assert "secret-token" not in response.body.decode()
+    assert "secret-token" not in caplog.text
