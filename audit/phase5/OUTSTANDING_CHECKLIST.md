@@ -1,6 +1,6 @@
 # Phase 5 working checklist
 
-Updated 7 December 2026 against merged PRs #3–17 and the current document-format branch. This is a task ledger, not a readiness verdict.
+Updated 7 December 2026 against merged PRs #3–18 and the current pagination branch. This is a task ledger, not a readiness verdict.
 
 ## Verified and merged
 
@@ -13,16 +13,17 @@ Updated 7 December 2026 against merged PRs #3–17 and the current document-form
 - [x] ESLint advisory fix and flat lint configuration (#16).
 - [x] Safe operational logging and audit stdout redaction (#15).
 - [x] Bounded caller-controlled correlation IDs and explicit threat model (#17).
+- [x] PDF/DOCX upload, indexing, search and browser verification (#18).
 
 ## In progress
 
-- [ ] Complete PDF/DOCX upload, indexing, search and browser verification (current branch).
+- [ ] Complete document and conversation pagination (current branch).
 
 ## Remaining implementation and evidence
 
 - [ ] Independent threat review and security matrix: tenant, IDOR, ACL revocation, XSS/CSRF/CORS, upload/path/SSRF, SQL/Cypher, job and cache isolation; add regression cases for confirmed gaps.
 - [ ] Registration/invitation throttling, session rotation, account recovery, invitation lifecycle and expired/revoked-session journeys.
-- [ ] Full document and conversation pagination; remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
+- [ ] Remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
 - [ ] Wider labeled AI corpus and thresholds, deterministic retrieval comparison, semantic claim review, live Gemini reliability/latency/cost and prompt-injection/abstention tests.
 - [ ] Structured request/worker logs, operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
 - [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
