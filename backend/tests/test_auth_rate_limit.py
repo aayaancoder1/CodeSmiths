@@ -6,7 +6,8 @@ from fastapi import HTTPException
 from redis.exceptions import ConnectionError
 
 from app.services.auth_rate_limit import (
-    clear_login_attempts, limit_invitation_attempts, limit_login_attempts,
+    clear_login_attempts, limit_invitation_acceptance_attempts,
+    limit_invitation_attempts, limit_login_attempts,
     limit_registration_attempts,
 )
 
@@ -62,7 +63,8 @@ async def test_successful_login_clears_attempts_for_same_subject():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("limiter,prefix", [
     (limit_registration_attempts, "register"),
-    (limit_invitation_attempts, "invitation"),
+    (limit_invitation_attempts, "invitation-issue"),
+    (limit_invitation_acceptance_attempts, "invitation-accept"),
 ])
 async def test_account_creation_and_invitations_have_address_and_email_limits(limiter, prefix):
     request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))

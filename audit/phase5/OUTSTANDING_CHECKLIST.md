@@ -1,6 +1,6 @@
 # Phase 5 working checklist
 
-Updated 7 December 2026 against merged PRs #3–18 and the current pagination branch. This is a task ledger, not a readiness verdict.
+Updated 8 December 2026 against merged PRs #3–24 and the current main tree. This is a task ledger, not a readiness verdict.
 
 ## Verified and merged
 
@@ -14,20 +14,26 @@ Updated 7 December 2026 against merged PRs #3–18 and the current pagination br
 - [x] Safe operational logging and audit stdout redaction (#15).
 - [x] Bounded caller-controlled correlation IDs and explicit threat model (#17).
 - [x] PDF/DOCX upload, indexing, search and browser verification (#18).
+- [x] Document and conversation pagination, tenant-safe HTTP paging, mobile controls (#19).
+- [x] Registration and invitation attempt limits backed by Redis (#20).
+- [x] Bounded structured request summaries without raw URLs or credentials (#21).
+- [x] Production HTTPS origin validation and aligned CORS (#22).
+- [x] Read-only API/worker roots, dropped capabilities and local PDF/DOCX smoke (#23).
+- [x] Hosted Chromium demo, responsive and axe smoke in both themes (#24).
 
 ## In progress
 
-- [ ] Complete document and conversation pagination (current branch).
+- [ ] Independent security regression matrix and confirmed defect fixes (current branch).
 
 ## Remaining implementation and evidence
 
 - [ ] Independent threat review and security matrix: tenant, IDOR, ACL revocation, XSS/CSRF/CORS, upload/path/SSRF, SQL/Cypher, job and cache isolation; add regression cases for confirmed gaps.
-- [ ] Registration/invitation throttling, session rotation, account recovery, invitation lifecycle and expired/revoked-session journeys.
+- [ ] Session rotation, account recovery and expired/revoked-session browser journeys.
 - [ ] Remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
 - [ ] Wider labeled AI corpus and thresholds, deterministic retrieval comparison, semantic claim review, live Gemini reliability/latency/cost and prompt-injection/abstention tests.
-- [ ] Structured request/worker logs, operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
+- [ ] Worker metrics/logs, aggregate operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
 - [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
-- [ ] CI secret/container/static scans and browser smoke gate, using no paid model key.
+- [ ] CI secret/container/static scans, using no paid model key.
 - [ ] TLS/private-network/secret/storage/limits deployment configuration validated in isolated staging; backup retention, rollback and operations runbooks.
 - [ ] Final browser responsive/accessibility/theme verification; full regression; all Phase 5 reports, architecture/backlog update, weighted scores and separate readiness verdicts.
 

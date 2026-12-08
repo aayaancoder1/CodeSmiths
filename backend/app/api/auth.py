@@ -1,10 +1,11 @@
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
@@ -17,7 +18,8 @@ from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
 from app.services.auth_tokens import hash_password, issue_token, verify_password
 from app.services.auth_rate_limit import (
-    clear_login_attempts, limit_invitation_attempts, limit_login_attempts,
+    clear_login_attempts, limit_invitation_acceptance_attempts,
+    limit_invitation_attempts, limit_login_attempts,
     limit_registration_attempts,
 )
 
@@ -54,8 +56,15 @@ class InvitationInput(BaseModel):
 
 
 class InvitationResponse(BaseModel):
+    id: UUID
     email: EmailStr
     invitation_code: str
+    expires_at: datetime
+
+
+class PendingInvitationResponse(BaseModel):
+    id: UUID
+    email: EmailStr
     expires_at: datetime
 
 
@@ -160,19 +169,54 @@ async def create_invitation(body: InvitationInput, request: Request, identity: I
     if (await db.execute(select(User.id).where(func.lower(User.email) == email))).scalar_one_or_none():
         raise HTTPException(status_code=409, detail="An account already uses this email")
     code = token_urlsafe(32)
-    expires = datetime.now(UTC) + timedelta(hours=24)
-    db.add(WorkspaceInvitation(tenant_id=identity.tenant.id, email=email, token_hash=sha256(code.encode()).hexdigest(), created_by=identity.user.id, expires_at=expires))
+    now = datetime.now(UTC)
+    expires = now + timedelta(hours=24)
+    await db.execute(update(WorkspaceInvitation).where(
+        WorkspaceInvitation.tenant_id == identity.tenant.id,
+        WorkspaceInvitation.email == email,
+        WorkspaceInvitation.used_at.is_(None),
+        WorkspaceInvitation.revoked_at.is_(None),
+    ).values(revoked_at=now))
+    invitation = WorkspaceInvitation(tenant_id=identity.tenant.id, email=email, token_hash=sha256(code.encode()).hexdigest(), created_by=identity.user.id, expires_at=expires)
+    db.add(invitation)
     await db.commit()
-    return InvitationResponse(email=email, invitation_code=code, expires_at=expires)
+    return InvitationResponse(id=invitation.id, email=email, invitation_code=code, expires_at=expires)
+
+
+@router.get("/invitations", response_model=list[PendingInvitationResponse])
+async def list_invitations(identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    await require_owner(identity, db)
+    pending = (await db.execute(select(WorkspaceInvitation).where(
+        WorkspaceInvitation.tenant_id == identity.tenant.id,
+        WorkspaceInvitation.used_at.is_(None),
+        WorkspaceInvitation.revoked_at.is_(None),
+        WorkspaceInvitation.expires_at > datetime.now(UTC),
+    ).order_by(WorkspaceInvitation.created_at.desc()).limit(100))).scalars().all()
+    return [PendingInvitationResponse(id=item.id, email=item.email, expires_at=item.expires_at) for item in pending]
+
+
+@router.delete("/invitations/{invitation_id}", status_code=204)
+async def revoke_invitation(invitation_id: UUID, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    await require_owner(identity, db)
+    invitation = (await db.execute(select(WorkspaceInvitation).where(
+        WorkspaceInvitation.id == invitation_id,
+        WorkspaceInvitation.tenant_id == identity.tenant.id,
+    ).with_for_update())).scalar_one_or_none()
+    if not invitation:
+        raise HTTPException(status_code=404, detail="Invitation not found")
+    if invitation.used_at or invitation.revoked_at or invitation.expires_at <= datetime.now(UTC):
+        raise HTTPException(status_code=409, detail="Invitation is no longer pending")
+    invitation.revoked_at = datetime.now(UTC)
+    await db.commit()
 
 
 @router.post("/accept-invitation", response_model=TokenResponse, status_code=201)
 async def accept_invitation(body: AcceptInvitationInput, request: Request, http_response: Response, db: AsyncSession = Depends(get_db_session)):
-    await limit_invitation_attempts(request, str(body.email))
+    await limit_invitation_acceptance_attempts(request, str(body.email))
     email = str(body.email).lower()
     digest = sha256(body.invitation_code.encode()).hexdigest()
     invitation = (await db.execute(select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == digest).with_for_update())).scalar_one_or_none()
-    if not invitation or invitation.email != email or invitation.used_at or invitation.expires_at <= datetime.now(UTC):
+    if not invitation or invitation.email != email or invitation.used_at or invitation.revoked_at or invitation.expires_at <= datetime.now(UTC):
         raise HTTPException(status_code=400, detail="Invitation is invalid or expired")
     tenant = (await db.execute(select(Tenant).where(Tenant.id == invitation.tenant_id, Tenant.is_active.is_(True)))).scalar_one_or_none()
     if not tenant:

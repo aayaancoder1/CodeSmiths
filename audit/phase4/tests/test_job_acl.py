@@ -41,6 +41,8 @@ async def test_job_metadata_requires_document_acl():
                 own = await client.get(f"/jobs/{job.id}", headers=headers[0])
                 assert own.status_code == 200, own.text
                 assert any(item["id"] == str(job.id) for item in (await client.get("/jobs/status", headers=headers[0])).json())
+                for params in ({"skip": -1}, {"limit": 0}, {"limit": 1000000}):
+                    assert (await client.get("/jobs/status", headers=headers[0], params=params)).status_code == 422
                 assert (await client.get(f"/jobs/{job.id}", headers=headers[1])).status_code == 404
                 assert all(item["id"] != str(job.id) for item in (await client.get("/jobs/status", headers=headers[1])).json())
                 job.status = "failed"
