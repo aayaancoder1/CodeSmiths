@@ -53,5 +53,21 @@
     "Who approved Project Vega?",
     "What is the payroll bank routing number?",
     "Which release is scheduled for 2031?"
+  ],
+  "holdout_answerable": [
+    {"query": "Which team owns the Orion incident checklist?", "expected": ["operations.txt"], "kind": "direct"},
+    {"query": "What starts a rollback for December Release?", "expected": ["release.txt"], "kind": "direct"},
+    {"query": "When does Beacon review incident evidence?", "expected": ["incident.txt"], "kind": "direct"},
+    {"query": "How many approvers are needed for emergency access?", "expected": ["security.txt"], "kind": "direct"},
+    {"query": "What is the customer escalation handoff order?", "expected": ["customer.txt"], "kind": "direct"},
+    {"query": "Who owns quarterly expense reconciliation?", "expected": ["finance.txt"], "kind": "direct"},
+    {"query": "How often do Harbor restore drills happen?", "expected": ["resilience.txt"], "kind": "direct"},
+    {"query": "Which resource does Access Review reference?", "expected": ["security.txt"], "kind": "relationship"}
+  ],
+  "holdout_unanswerable": [
+    "Who is the chief scientist of the workspace?",
+    "What is the travel allowance for 2027?",
+    "Which vault stores payroll encryption keys?",
+    "What is Project Xylophone's launch date?"
   ]
 }
