@@ -116,6 +116,42 @@ def test_exact_quote_field_is_validated_against_source_text():
     assert status == "answered" and citations[0]["quote"] == source["text"] and answer == valid["answer"]
     invalid = {**valid, "citations": [{"source_id": "S1", "exact_quote": "Mira owns a different release."}]}
     assert service._validated_answer(invalid, {"S1": source})[2] == "insufficient_evidence"
+    null_quote = {**valid, "citations": [{"source_id": "S1", "quote": None, "exact_quote": source["text"]}]}
+    assert service._validated_answer(null_quote, {"S1": source})[2] == "answered"
+
+
+def test_all_citations_are_validated_and_quotes_must_be_in_model_context():
+    source = {"document_id": uuid4(), "document_title": "Fixture", "chunk_id": uuid4(),
+              "text": "The marker is blue." + "x" * 1500 + "The restricted marker is red.",
+              "prompt_text": "The marker is blue." + "x" * 1481,
+              "start_offset": 0, "end_offset": 1549}
+    valid = {"answer": "The marker is blue.", "abstain": False,
+             "citations": [{"source_id": "S1", "quote": "The marker is blue."}]}
+    assert service._validated_answer(valid, {"S1": source})[2] == "answered"
+    hidden_tail = {**valid, "citations": [{"source_id": "S1", "quote": "The restricted marker is red."}]}
+    assert service._validated_answer(hidden_tail, {"S1": source})[2] == "insufficient_evidence"
+    extra_invalid = {**valid, "citations": valid["citations"] * 10 + [{"source_id": "S1", "quote": "Invented evidence"}]}
+    assert service._validated_answer(extra_invalid, {"S1": source})[2] == "insufficient_evidence"
+
+
+@pytest.mark.asyncio
+async def test_model_cannot_cite_unseen_tail_of_retrieved_passage(monkeypatch):
+    tail = "The restricted marker is red."
+    passage = {"document_id": uuid4(), "document_title": "Long fixture", "chunk_id": uuid4(),
+               "text": "x" * 1500 + tail, "start_offset": 0, "end_offset": 1500 + len(tail)}
+    async def evidence(*args, **kwargs):
+        return [passage]
+    async def no_graph(*args, **kwargs):
+        return []
+    def model(prompt, key):
+        assert tail not in prompt
+        return {"answer": tail, "abstain": False, "citations": [{"source_id": "S1", "quote": tail}]}
+    monkeypatch.setattr(service, "search_evidence", evidence)
+    monkeypatch.setattr("app.services.graph_intelligence.search_graph_evidence", no_graph)
+    monkeypatch.setattr(service, "_call_gemini", model)
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic-test-key")
+    result = await service.answer_question(None, uuid4(), uuid4(), "What is the marker?")
+    assert result["status"] == "insufficient_evidence" and result["citations"] == []
 
 
 @pytest.mark.parametrize("error", [TimeoutError("synthetic timeout"),
