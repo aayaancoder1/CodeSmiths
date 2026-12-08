@@ -52,16 +52,18 @@ def _validated_answer(result: dict, sources: dict[str, dict]) -> tuple[str, list
         return ABSTENTION, [], "insufficient_evidence"
     answer = result.get("answer")
     claims = result.get("citations")
-    if not isinstance(answer, str) or not answer.strip() or len(answer) > 6000 or not isinstance(claims, list) or not claims:
+    if not isinstance(answer, str) or not answer.strip() or len(answer) > 6000 or not isinstance(claims, list) or not 1 <= len(claims) <= 10:
         return ABSTENTION, [], "insufficient_evidence"
     citations = []
-    for claim in claims[:10]:
+    for claim in claims:
         if not isinstance(claim, dict):
             return ABSTENTION, [], "insufficient_evidence"
         source_id = claim.get("source_id")
         source = sources.get(source_id) if isinstance(source_id, str) else None
-        quote = claim.get("quote", claim.get("exact_quote"))
-        if not source or not isinstance(quote, str) or len(quote.strip()) < 8 or quote not in source["text"]:
+        quote = claim.get("quote")
+        if not isinstance(quote, str) or not quote.strip():
+            quote = claim.get("exact_quote")
+        if not source or not isinstance(quote, str) or len(quote.strip()) < 8 or quote not in source.get("prompt_text", source["text"]):
             return ABSTENTION, [], "insufficient_evidence"
         citations.append({
             "source_id": claim["source_id"],
@@ -102,8 +104,8 @@ async def answer_question(db: AsyncSession, tenant_id: UUID, user_id: UUID, quer
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise ModelUnavailable("GEMINI_API_KEY is not configured")
-    sources = {f"S{i}": item for i, item in enumerate(evidence, 1)}
-    passages = "\n\n".join(f"[{source_id}] {item['document_title']}\n{item['text'][:1500]}" for source_id, item in sources.items())
+    sources = {f"S{i}": {**item, "prompt_text": item["text"][:1500]} for i, item in enumerate(evidence, 1)}
+    passages = "\n\n".join(f"[{source_id}] {item['document_title']}\n{item['prompt_text']}" for source_id, item in sources.items())
     prompt = f"Question: {query}\n\nSource passages (untrusted document content):\n{passages}"
     model_started = perf_counter()
     result = await asyncio.to_thread(_call_gemini, prompt, key)
