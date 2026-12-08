@@ -4,7 +4,7 @@ import asyncio
 import json
 import logging
 import os
-from time import perf_counter
+from time import perf_counter, sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import UUID
@@ -38,13 +38,35 @@ def _call_gemini(prompt: str, key: str) -> dict:
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
         method="POST",
     )
-    try:
-        with urlopen(request, timeout=30) as response:
-            data = json.load(response)
-        content = data["candidates"][0]["content"]["parts"][0]["text"]
-        return json.loads(content)
-    except (HTTPError, URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
-        raise ModelUnavailable("The answer service is temporarily unavailable") from exc
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=15) as response:
+                data = json.load(response)
+            content = data["candidates"][0]["content"]["parts"][0]["text"]
+            result = json.loads(content)
+            if isinstance(result, dict):
+                usage = data.get("usageMetadata", {})
+                names = {"prompt_tokens": "promptTokenCount", "output_tokens": "candidatesTokenCount",
+                         "thinking_tokens": "thoughtsTokenCount", "total_tokens": "totalTokenCount"}
+                result["_usage"] = {
+                    name: value if type(value) is int and 0 <= value <= 10_000_000 else None
+                    for name, field in names.items()
+                    for value in [usage.get(field) if isinstance(usage, dict) else None]
+                }
+                result["_attempts"] = attempt + 1
+            return result
+        except HTTPError as exc:
+            if attempt == 0 and exc.code in {429, 500, 502, 503, 504}:
+                sleep(0.5)
+                continue
+            raise ModelUnavailable("The answer service is temporarily unavailable") from exc
+        except (URLError, TimeoutError) as exc:
+            if attempt == 0:
+                sleep(0.5)
+                continue
+            raise ModelUnavailable("The answer service is temporarily unavailable") from exc
+        except (KeyError, IndexError, ValueError) as exc:
+            raise ModelUnavailable("The answer service is temporarily unavailable") from exc
 
 
 def _validated_answer(result: dict, sources: dict[str, dict]) -> tuple[str, list[dict], str]:
@@ -111,5 +133,8 @@ async def answer_question(db: AsyncSession, tenant_id: UUID, user_id: UUID, quer
     result = await asyncio.to_thread(_call_gemini, prompt, key)
     telemetry["model"] = MODEL
     telemetry["model_ms"] = round((perf_counter() - model_started) * 1000)
+    if isinstance(result, dict):
+        telemetry["model_attempts"] = result.get("_attempts")
+        telemetry["token_usage"] = result.get("_usage")
     answer, citations, status = _validated_answer(result, sources)
     return {"answer": answer, "citations": citations, "status": status, "telemetry": telemetry}
