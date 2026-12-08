@@ -51,9 +51,16 @@ async def limit_registration_attempts(request: Request, email: str) -> None:
 
 
 async def limit_invitation_attempts(request: Request, email: str) -> None:
-    await _limit(_scoped_key("invitation-address", request, "*"), 40,
+    await _limit(_scoped_key("invitation-issue-address", request, "*"), 40,
                  "Invitation service is temporarily unavailable", "Too many invitation attempts. Try again later.")
-    await _limit(_scoped_key("invitation-email", request, email), 5,
+    await _limit(_scoped_key("invitation-issue-email", request, email), 5,
+                 "Invitation service is temporarily unavailable", "Too many invitation attempts. Try again later.")
+
+
+async def limit_invitation_acceptance_attempts(request: Request, email: str) -> None:
+    await _limit(_scoped_key("invitation-accept-address", request, "*"), 40,
+                 "Invitation service is temporarily unavailable", "Too many invitation attempts. Try again later.")
+    await _limit(_scoped_key("invitation-accept-email", request, email), 5,
                  "Invitation service is temporarily unavailable", "Too many invitation attempts. Try again later.")
 
 
