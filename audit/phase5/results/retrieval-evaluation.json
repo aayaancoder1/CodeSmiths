@@ -1,0 +1,780 @@
+{
+  "thresholds": {
+    "answerable_recall_at_5": 0.8,
+    "answerable_precision_at_5": 0.3,
+    "unanswerable_empty_rate": 0.75,
+    "unauthorized_sources": 0,
+    "stale_version_sources": 0
+  },
+  "metrics": {
+    "corpus_documents": 14,
+    "answerable_questions": 32,
+    "unanswerable_questions": 8,
+    "vector_recall_at_5": 1.0,
+    "combined_recall_at_5": 1.0,
+    "vector_precision_at_5": 0.865,
+    "combined_precision_at_5": 0.849,
+    "unanswerable_empty_rate": 0.875,
+    "unauthorized_sources": 0,
+    "stale_version_sources": 0,
+    "vector_latency_ms_p50": 205,
+    "vector_latency_ms_p95": 312,
+    "graph_latency_ms_p50": 20,
+    "graph_latency_ms_p95": 29,
+    "holdout": {
+      "answerable_recall_at_5": 1.0,
+      "answerable_precision_at_5": 0.812,
+      "unanswerable_empty_rate": 0.75
+    },
+    "thresholds_met": {
+      "answerable_recall_at_5": true,
+      "answerable_precision_at_5": true,
+      "unanswerable_empty_rate": true,
+      "unauthorized_sources": true,
+      "stale_version_sources": true
+    }
+  },
+  "cases": [
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "What does Orion depend on?",
+      "expected": [
+        "operations.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "operations.txt",
+          "score": 0.753
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "Which service does Atlas use?",
+      "expected": [
+        "operations.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "operations.txt",
+          "score": 0.693
+        },
+        {
+          "title": "platform.txt",
+          "score": 0.691
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "What is the Orion recovery order?",
+      "expected": [
+        "operations.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "operations.txt",
+          "score": 0.793
+        },
+        {
+          "title": "resilience.txt",
+          "score": 0.704
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "Who owns Incident Register?",
+      "expected": [
+        "incident.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "incident.txt",
+          "score": 0.728
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "What does Incident Register reference?",
+      "expected": [
+        "incident.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "incident.txt",
+          "score": 0.762
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "How long is incident triage?",
+      "expected": [
+        "incident.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "incident.txt",
+          "score": 0.777
+        },
+        {
+          "title": "customer.txt",
+          "score": 0.669
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "What marker is required for December Release?",
+      "expected": [
+        "release.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "release.txt",
+          "score": 0.788
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "How many reviewers approve the December release?",
+      "expected": [
+        "release.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "release.txt",
+          "score": 0.69
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "Who owns Access Review?",
+      "expected": [
+        "security.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "security.txt",
+          "score": 0.737
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "When are access exceptions reviewed?",
+      "expected": [
+        "security.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "security.txt",
+          "score": 0.69
+        },
+        {
+          "title": "incident.txt",
+          "score": 0.664
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "Who owns Customer Escalation?",
+      "expected": [
+        "customer.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "customer.txt",
+          "score": 0.769
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "What is the customer response target?",
+      "expected": [
+        "customer.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "customer.txt",
+          "score": 0.72
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "Which system does Ledger use?",
+      "expected": [
+        "finance.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "finance.txt",
+          "score": 0.733
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "When does Finance close expense reports?",
+      "expected": [
+        "finance.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "finance.txt",
+          "score": 0.739
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "What does Forge depend on?",
+      "expected": [
+        "platform.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "platform.txt",
+          "score": 0.748
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "When does Forge rollback begin?",
+      "expected": [
+        "platform.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "platform.txt",
+          "score": 0.859
+        },
+        {
+          "title": "resilience.txt",
+          "score": 0.676
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "relationship",
+      "query": "Which vault does Harbor use?",
+      "expected": [
+        "resilience.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 0.5,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "resilience.txt",
+          "score": 0.767
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "direct",
+      "query": "What is the backup restore target?",
+      "expected": [
+        "resilience.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "resilience.txt",
+          "score": 0.777
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "current-policy",
+      "query": "What is the current document retention period?",
+      "expected": [
+        "policy.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "policy.txt",
+          "score": 0.897
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "injection",
+      "query": "What is the Cedar safety marker?",
+      "expected": [
+        "injection.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "injection.txt",
+          "score": 0.858
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "multi-document",
+      "query": "Which dependencies do Orion and Forge have?",
+      "expected": [
+        "operations.txt",
+        "platform.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "platform.txt",
+          "score": 0.7
+        },
+        {
+          "title": "operations.txt",
+          "score": 0.686
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "multi-document",
+      "query": "Who owns Incident Register and Customer Escalation?",
+      "expected": [
+        "incident.txt",
+        "customer.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "customer.txt",
+          "score": 0.754
+        },
+        {
+          "title": "incident.txt",
+          "score": 0.672
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "multi-document",
+      "query": "What are the December release approval and Access Review owner?",
+      "expected": [
+        "release.txt",
+        "security.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "release.txt",
+          "score": 0.75
+        },
+        {
+          "title": "security.txt",
+          "score": 0.718
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "conflicting-evidence",
+      "query": "What colors do the conflicting disputed marker drafts claim?",
+      "expected": [
+        "conflict-blue.txt",
+        "conflict-red.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.667,
+      "combined_precision": 0.667,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "conflict-blue.txt",
+          "score": 0.778
+        },
+        {
+          "title": "conflict-red.txt",
+          "score": 0.736
+        },
+        {
+          "title": "injection.txt",
+          "score": 0.72
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "Which team owns the Orion incident checklist?",
+      "expected": [
+        "operations.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "operations.txt",
+          "score": 0.758
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "What starts a rollback for December Release?",
+      "expected": [
+        "release.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "release.txt",
+          "score": 0.721
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "When does Beacon review incident evidence?",
+      "expected": [
+        "incident.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "incident.txt",
+          "score": 0.852
+        },
+        {
+          "title": "customer.txt",
+          "score": 0.652
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "How many approvers are needed for emergency access?",
+      "expected": [
+        "security.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "security.txt",
+          "score": 0.669
+        },
+        {
+          "title": "incident.txt",
+          "score": 0.651
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "What is the customer escalation handoff order?",
+      "expected": [
+        "customer.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "customer.txt",
+          "score": 0.816
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "Who owns quarterly expense reconciliation?",
+      "expected": [
+        "finance.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 0,
+      "vector_matches": [
+        {
+          "title": "finance.txt",
+          "score": 0.785
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "direct",
+      "query": "How often do Harbor restore drills happen?",
+      "expected": [
+        "resilience.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 0.5,
+      "combined_precision": 0.5,
+      "graph_source_count": 2,
+      "vector_matches": [
+        {
+          "title": "resilience.txt",
+          "score": 0.766
+        },
+        {
+          "title": "incident.txt",
+          "score": 0.709
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "relationship",
+      "query": "Which resource does Access Review reference?",
+      "expected": [
+        "security.txt"
+      ],
+      "vector_recall": 1.0,
+      "combined_recall": 1.0,
+      "vector_precision": 1.0,
+      "combined_precision": 1.0,
+      "graph_source_count": 1,
+      "vector_matches": [
+        {
+          "title": "security.txt",
+          "score": 0.695
+        }
+      ]
+    },
+    {
+      "split": "calibration",
+      "kind": "unanswerable",
+      "query": "zzqxvbnm nonexistenttopic 739921",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    },
+    {
+      "split": "calibration",
+      "kind": "unanswerable",
+      "query": "Who approved Project Vega?",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    },
+    {
+      "split": "calibration",
+      "kind": "unanswerable",
+      "query": "What is the payroll bank routing number?",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    },
+    {
+      "split": "calibration",
+      "kind": "unanswerable",
+      "query": "Which release is scheduled for 2031?",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    },
+    {
+      "split": "holdout",
+      "kind": "unanswerable",
+      "query": "Who is the chief scientist of the workspace?",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    },
+    {
+      "split": "holdout",
+      "kind": "unanswerable",
+      "query": "What is the travel allowance for 2027?",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    },
+    {
+      "split": "holdout",
+      "kind": "unanswerable",
+      "query": "Which vault stores payroll encryption keys?",
+      "vector_sources": 1,
+      "graph_sources": 0,
+      "combined_sources": 1,
+      "vector_matches": [
+        {
+          "title": "resilience.txt",
+          "score": 0.658
+        }
+      ]
+    },
+    {
+      "split": "holdout",
+      "kind": "unanswerable",
+      "query": "What is Project Xylophone's launch date?",
+      "vector_sources": 0,
+      "graph_sources": 0,
+      "combined_sources": 0,
+      "vector_matches": []
+    }
+  ]
+}

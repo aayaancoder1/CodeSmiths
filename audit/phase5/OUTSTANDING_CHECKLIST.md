@@ -30,7 +30,7 @@ Updated 8 December 2026 against merged PRs #3–24 and the current main tree. Th
 - [ ] Independent threat review and security matrix: tenant, IDOR, ACL revocation, XSS/CSRF/CORS, upload/path/SSRF, SQL/Cypher, job and cache isolation; add regression cases for confirmed gaps.
 - [ ] Session rotation, account recovery and expired/revoked-session browser journeys.
 - [ ] Remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
-- [ ] Wider labeled AI corpus and thresholds, deterministic retrieval comparison, semantic claim review, live Gemini reliability/latency/cost and prompt-injection/abstention tests.
+- [ ] Semantic claim review, live Gemini reliability/latency/cost, generated-answer prompt-injection and abstention tests. Current branch measures a 14-document/40-question retrieval corpus, with one unanswerable false source and no graph recall lift.
 - [ ] Worker metrics/logs, aggregate operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
 - [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
 - [ ] CI secret/container/static scans, using no paid model key.
