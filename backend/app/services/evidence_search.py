@@ -12,9 +12,9 @@ from app.permissions.engine import PermissionEngine
 from app.repositories.permission import PermissionRepository
 
 
-# Conservative floor for the local cosine-similarity embedding model. Reassess
-# with a larger labeled corpus before treating it as a calibrated confidence score.
-MIN_RETRIEVAL_SCORE = 0.55
+# The 14-document synthetic calibration separated observed answerable matches
+# (>= 0.672) from four unrelated matches (<= 0.613). This is not a confidence score.
+MIN_RETRIEVAL_SCORE = 0.65
 
 
 def _vector_candidates(query: str, tenant_id: UUID) -> list[tuple[UUID, float]]:
