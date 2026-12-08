@@ -40,7 +40,8 @@ def _call_gemini(prompt: str, key: str) -> dict:
     )
     for attempt in range(2):
         try:
-            with urlopen(request, timeout=15) as response:
+            # The request URL is a fixed HTTPS Gemini host, never document input.
+            with urlopen(request, timeout=15) as response:  # nosec B310
                 data = json.load(response)
             content = data["candidates"][0]["content"]["parts"][0]["text"]
             result = json.loads(content)

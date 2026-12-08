@@ -15,3 +15,7 @@ Updated 8 December 2026. This review covers the active application and isolated 
 | Supply chain and containers | Locked npm/Python advisory gates; read-only API/worker roots and dropped capabilities verified locally. | Secret, static application and image scans are still missing. Containers still run as root. |
 
 The full backend suite passed **150 tests** locally after the invitation migration. Frontend lint and build passed. The invitation browser journey passed at 1440 px light and 390 px dark; one synthetic script-bearing preview did not execute. These results do not establish production security or release readiness.
+
+## Static scan gate
+
+Pinned Bandit 1.9.4 scanned `backend/app` at medium severity or higher. Its only finding was B310 on the fixed HTTPS Gemini URL, where the URL is built from an in-code model identifier and cannot be changed by document or user input. That call has a narrowly scoped, explained B310 suppression. The same scan now passes locally and runs in hosted backend verification. This scan does not cover secrets, container images, dependency advisories or semantic authorization defects.
