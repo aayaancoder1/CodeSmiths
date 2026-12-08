@@ -19,3 +19,5 @@ The full backend suite passed **150 tests** locally after the invitation migrati
 ## Static scan gate
 
 Pinned Bandit 1.9.4 scanned `backend/app` at medium severity or higher. Its only finding was B310 on the fixed HTTPS Gemini URL, where the URL is built from an in-code model identifier and cannot be changed by document or user input. That call has a narrowly scoped, explained B310 suppression. The same scan now passes locally and runs in hosted backend verification. This scan does not cover secrets, container images, dependency advisories or semantic authorization defects.
+
+The official Gitleaks 8.30.1 image, pinned by digest in CI, scanned 248 commits and about 68.72 MB of local repository history on 8 December 2026 with redacted output and reported no leaks. The new hosted gate checks full fetched history on each PR and main push. Pattern scanning can miss secrets and does not prove that historical credentials never existed; no live credential validation was attempted.
