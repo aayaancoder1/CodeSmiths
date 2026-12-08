@@ -50,6 +50,7 @@ jobs:
       - run: uv sync --directory backend --locked --python 3.12 --group dev
       - run: uv export --directory backend --locked --no-dev --no-hashes --no-emit-project -o /tmp/codesmiths-runtime.txt
       - run: uvx --from pip-audit==2.10.1 pip-audit --no-deps --disable-pip --progress-spinner off -r /tmp/codesmiths-runtime.txt
+      - run: uvx --from bandit==1.9.4 bandit -r backend/app -ll -q
       - run: node backend/create-phase4-env.mjs
       - run: docker compose --env-file .env -f backend/compose.phase4.yml up -d --wait
       - run: backend/.venv/bin/alembic -c backend/alembic.ini upgrade head
