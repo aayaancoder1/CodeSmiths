@@ -32,7 +32,8 @@ Updated 10 December 2026 against merged PRs #3–30 and the current main tree. T
 ## Remaining implementation and evidence
 
 - [ ] Independent threat review and security matrix: tenant, IDOR, ACL revocation, XSS/CSRF/CORS, upload/path/SSRF, SQL/Cypher, job and cache isolation; add regression cases for confirmed gaps.
-- [ ] Hosted verification of atomic session rotation (current branch); account recovery and expired/revoked-session browser journeys remain.
+- [x] Atomic session rotation and expired/revoked-session local browser journey (#32 and current branch).
+- [ ] Account recovery with verified identity and a safe delivery channel.
 - [ ] Remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
 - [ ] Semantic claim review, live Gemini reliability/latency/cost, generated-answer prompt-injection and abstention tests. Current branch measures a 14-document/40-question retrieval corpus, with one unanswerable false source and no graph recall lift.
 - [ ] Worker metrics/logs, aggregate operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
