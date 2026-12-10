@@ -39,7 +39,7 @@ Updated 10 December 2026 against merged PRs #3–30 and the current main tree. T
 - [ ] Worker metrics, aggregate operational metrics, alert delivery and troubleshooting validation. `OBSERVABILITY_GUIDE.md` now defines current signals and initial alert thresholds; no deployed monitoring is claimed.
 - [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
 - [ ] Hosted container image gate (current branch; local image scan passed with zero fixable high/critical findings).
-- [ ] TLS/private-network/secret/storage/limits deployment configuration validated in isolated staging; backup retention, rollback and operations runbooks.
+- [ ] TLS/private-network/secret/storage/limits deployment configuration validated in isolated staging; backup retention and production rollback. `OPERATIONS_RUNBOOK.md` covers the isolated local stack and explicitly marks production procedures unverified.
 - [ ] Final browser responsive/accessibility/theme verification; full regression; all Phase 5 reports, architecture/backlog update, weighted scores and separate readiness verdicts.
 
 No public deployment, paid infrastructure or Phase 6 work is authorized.
