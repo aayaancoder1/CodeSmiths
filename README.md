@@ -7,12 +7,12 @@ CodeSmiths is a development-stage organizational knowledge workspace. In an auth
 ## What works locally
 
 - Account registration, revocable sessions, workspace owner/member invitations, document permissions, and owner audit access.
-- Validated TXT, Markdown and PDF upload, durable indexing jobs, local embeddings, tenant-scoped passage search, document replacement/history/preview and deletion. DOCX parsing has unit coverage but is not part of the verified browser journey.
+- Validated TXT, Markdown, PDF and DOCX upload, durable indexing jobs, local embeddings, tenant-scoped passage search, document replacement/history/preview and deletion. PDF and DOCX have isolated HTTP verification; DOCX also has browser verification.
 - Provenance-bearing graph relationships from explicit statements in documents, scoped to accessible sources.
-- Saved inquiries and optional Gemini 2.5 Flash answers with source quotes. The app abstains when evidence is insufficient and reports model unavailability honestly. Exact quotation is checked against stored text; semantic support for every generated claim is not independently proved.
+- Saved inquiries and optional Gemini 2.5 Flash answers with source quotes. The app abstains when evidence is insufficient and reports model unavailability honestly. Exact quotation is checked against the passage supplied to the model; semantic support for every generated claim is not independently proved.
 - Responsive light and dark interfaces for the real workspace and labeled demo.
 
-External connector sync remains disabled. File upload is the only working integration. Production CI, deployment controls, independent security assessment, observability and backup/restore are not implemented.
+External connector sync remains disabled. File upload is the only working integration. Hosted CI now checks tests, builds, browser smoke, dependencies, secrets, application code and the backend image. An independent security review and isolated cold backup/restore drill are recorded under [Phase 5](audit/phase5/OUTSTANDING_CHECKLIST.md). Aggregate monitoring, production deployment controls and a verified account-recovery channel remain incomplete.
 
 ## Local setup
 
