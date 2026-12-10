@@ -36,7 +36,7 @@ Updated 10 December 2026 against merged PRs #3–30 and the current main tree. T
 - [ ] Account recovery with verified identity and a safe delivery channel.
 - [ ] Remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
 - [ ] Semantic claim review, live Gemini reliability/latency/cost, generated-answer prompt-injection and abstention tests. Current branch measures a 14-document/40-question retrieval corpus, with one unanswerable false source and no graph recall lift.
-- [ ] Worker metrics/logs, aggregate operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
+- [ ] Worker metrics, aggregate operational metrics, alert delivery and troubleshooting validation. `OBSERVABILITY_GUIDE.md` now defines current signals and initial alert thresholds; no deployed monitoring is claimed.
 - [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
 - [ ] Hosted container image gate (current branch; local image scan passed with zero fixable high/critical findings).
 - [ ] TLS/private-network/secret/storage/limits deployment configuration validated in isolated staging; backup retention, rollback and operations runbooks.
