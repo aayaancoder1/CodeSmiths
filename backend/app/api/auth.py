@@ -161,6 +161,24 @@ async def logout(http_response: Response, identity: Identity = Depends(get_curre
     http_response.delete_cookie("codesmiths_session", path="/")
 
 
+@router.post("/rotate", response_model=TokenResponse)
+async def rotate_session(http_response: Response, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    revoked_at = (await db.execute(
+        select(AuthSession.revoked_at).where(
+            AuthSession.id == identity.session.id,
+            AuthSession.tenant_id == identity.tenant.id,
+            AuthSession.user_id == identity.user.id,
+        ).with_for_update()
+    )).scalar_one()
+    if revoked_at is not None:
+        raise HTTPException(status_code=401, detail="Session expired or revoked")
+    identity.session.revoked_at = datetime.now(UTC)
+    token_response = await create_session(db, identity.user)
+    await db.commit()
+    set_session_cookie(http_response, token_response)
+    return token_response
+
+
 @router.post("/invitations", response_model=InvitationResponse, status_code=201)
 async def create_invitation(body: InvitationInput, request: Request, identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
     await require_owner(identity, db)
