@@ -1,6 +1,6 @@
 # Phase 5 working checklist
 
-Updated 8 December 2026 against merged PRs #3–24 and the current main tree. This is a task ledger, not a readiness verdict.
+Updated 10 December 2026 against merged PRs #3–30 and the current main tree. This is a task ledger, not a readiness verdict.
 
 ## Verified and merged
 
@@ -20,6 +20,10 @@ Updated 8 December 2026 against merged PRs #3–24 and the current main tree. Th
 - [x] Production HTTPS origin validation and aligned CORS (#22).
 - [x] Read-only API/worker roots, dropped capabilities and local PDF/DOCX smoke (#23).
 - [x] Hosted Chromium demo, responsive and axe smoke in both themes (#24).
+- [x] Invitation revocation, bounded job listing and independent security review (#25).
+- [x] Citation validation against supplied passages and 40-question synthetic retrieval benchmark (#26, #27).
+- [x] Bounded Gemini retry and validated token telemetry (#28).
+- [x] Pinned static application and full-history secret scanning gates (#29, #30).
 
 ## In progress
 
@@ -33,7 +37,7 @@ Updated 8 December 2026 against merged PRs #3–24 and the current main tree. Th
 - [ ] Semantic claim review, live Gemini reliability/latency/cost, generated-answer prompt-injection and abstention tests. Current branch measures a 14-document/40-question retrieval corpus, with one unanswerable false source and no graph recall lift.
 - [ ] Worker metrics/logs, aggregate operational metrics, health alerts and troubleshooting evidence without sensitive payloads.
 - [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
-- [ ] CI secret/container/static scans, using no paid model key.
+- [ ] Hosted container image gate (current branch; local image scan passed with zero fixable high/critical findings).
 - [ ] TLS/private-network/secret/storage/limits deployment configuration validated in isolated staging; backup retention, rollback and operations runbooks.
 - [ ] Final browser responsive/accessibility/theme verification; full regression; all Phase 5 reports, architecture/backlog update, weighted scores and separate readiness verdicts.
 
