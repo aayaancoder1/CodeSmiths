@@ -43,6 +43,11 @@ async def limit_login_attempts(request: Request, email: str) -> None:
                  "Sign-in is temporarily unavailable", "Too many sign-in attempts. Try again later.")
 
 
+async def limit_password_change_attempts(request: Request, user_id: str) -> None:
+    await _limit(_scoped_key("password-change", request, user_id), _MAX_ATTEMPTS,
+                 "Password changes are temporarily unavailable", "Too many password attempts. Try again later.")
+
+
 async def limit_registration_attempts(request: Request, email: str) -> None:
     await _limit(_scoped_key("register-address", request, "*"), 40,
                  "Account creation is temporarily unavailable", "Too many account creation attempts. Try again later.")

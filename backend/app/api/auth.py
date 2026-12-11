@@ -20,7 +20,7 @@ from app.services.auth_tokens import hash_password, issue_token, verify_password
 from app.services.auth_rate_limit import (
     clear_login_attempts, limit_invitation_acceptance_attempts,
     limit_invitation_attempts, limit_login_attempts,
-    limit_registration_attempts,
+    limit_registration_attempts, limit_password_change_attempts,
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -35,6 +35,11 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=12, max_length=128)
 
 
 class TokenResponse(BaseModel):
@@ -177,6 +182,21 @@ async def rotate_session(http_response: Response, identity: Identity = Depends(g
     await db.commit()
     set_session_cookie(http_response, token_response)
     return token_response
+
+
+@router.post("/change-password", status_code=204)
+async def change_password(body: ChangePasswordRequest, request: Request, http_response: Response,
+                          identity: Identity = Depends(get_current_identity), db: AsyncSession = Depends(get_db_session)):
+    await limit_password_change_attempts(request, str(identity.user.id))
+    if not await run_in_threadpool(verify_password, body.current_password, identity.user.password_hash):
+        raise HTTPException(status_code=401, detail="Current password is incorrect")
+    identity.user.password_hash = await run_in_threadpool(hash_password, body.new_password)
+    await db.execute(update(AuthSession).where(
+        AuthSession.tenant_id == identity.tenant.id, AuthSession.user_id == identity.user.id,
+        AuthSession.revoked_at.is_(None),
+    ).values(revoked_at=datetime.now(UTC)))
+    await db.commit()
+    http_response.delete_cookie("codesmiths_session", path="/")
 
 
 @router.post("/invitations", response_model=InvitationResponse, status_code=201)
