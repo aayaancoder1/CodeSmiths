@@ -47,6 +47,8 @@ class RedisEventPublisher(BaseEventPublisher):
                 db=settings.REDIS_DB,
                 password=settings.REDIS_PASSWORD,
                 decode_responses=True,
+                socket_connect_timeout=2,
+                socket_timeout=2,
             )
         return self.redis_client
 

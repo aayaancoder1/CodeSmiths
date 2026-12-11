@@ -7,6 +7,9 @@ Tests verify:
 - GET /ready returns HTTP 503 when the database is unreachable
 - GET /ready returns HTTP 503 when Redis is unreachable
 """
+import asyncio
+import time
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi.testclient import TestClient
@@ -38,6 +41,22 @@ class TestHealthEndpoint:
 
 
 class TestReadyEndpoint:
+    @pytest.mark.asyncio
+    async def test_slow_redis_ping_does_not_block_event_loop(self):
+        from app.api.health import readiness_check
+
+        db = AsyncMock()
+        redis = MagicMock()
+        redis.ping.side_effect = lambda: time.sleep(0.2)
+        with patch("app.api.health.RedisEventPublisher") as publisher:
+            publisher.return_value._get_client.return_value = redis
+            started = time.perf_counter()
+            task = asyncio.create_task(readiness_check(db))
+            await asyncio.sleep(0.02)
+            assert time.perf_counter() - started < 0.15
+            assert not task.done()
+            assert await task == {"status": "ready"}
+
     @pytest.mark.asyncio
     async def test_ready_hides_database_error_details(self):
         from app.api.health import readiness_check

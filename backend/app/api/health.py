@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -29,7 +31,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db_session)):
     try:
         publisher = RedisEventPublisher()
         client = publisher._get_client()
-        client.ping()
+        await asyncio.to_thread(client.ping)
     except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
