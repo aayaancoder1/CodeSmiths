@@ -32,4 +32,4 @@ These are starting thresholds, **not measured service objectives**. Tune only af
 
 ## Remaining implementation
 
-Add an aggregate metrics collector, worker heartbeat and queue metrics, model failure counters, resource measurements, dashboards, and alert delivery. Test outages and alert behavior in isolated staging before assigning owners or claiming operational readiness. The current `/ready` endpoint also calls the synchronous Redis client from an async route; assess its impact under concurrent load.
+Add an aggregate metrics collector, worker heartbeat and queue metrics, model failure counters, resource measurements, dashboards, and alert delivery. Test outages and alert behavior in isolated staging before assigning owners or claiming operational readiness. The Redis readiness ping now runs off the event loop with two-second socket connection and read timeouts; this prevents a slow probe from stalling unrelated async requests but is not a full concurrency benchmark.
