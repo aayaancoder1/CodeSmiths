@@ -31,6 +31,10 @@ export function SessionProvider({ children }) {
     await workspaceRequest('/auth/logout', { method: 'POST' });
     setAccount(null); setNotice('');
   };
-  return <SessionContext.Provider value={{ account, notice, signIn, acceptInvitation, signOut }}>{ready ? children : <div role="status" className="flex min-h-screen items-center justify-center text-sm text-ui-text-secondary">Opening workspace…</div>}</SessionContext.Provider>;
+  const changePassword = async (currentPassword, newPassword) => {
+    await workspaceRequest('/auth/change-password', { method: 'POST', body: { current_password: currentPassword, new_password: newPassword }, invalidateOnUnauthorized: false });
+    setAccount(null); setNotice('');
+  };
+  return <SessionContext.Provider value={{ account, notice, signIn, acceptInvitation, signOut, changePassword }}>{ready ? children : <div role="status" className="flex min-h-screen items-center justify-center text-sm text-ui-text-secondary">Opening workspace…</div>}</SessionContext.Provider>;
 }
 export function useSession() { return useContext(SessionContext); }
