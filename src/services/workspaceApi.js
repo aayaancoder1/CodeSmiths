@@ -2,7 +2,7 @@ let onUnauthorized = () => {};
 
 export function setUnauthorizedHandler(handler) { onUnauthorized = handler; }
 
-export async function workspaceRequest(path, { method = 'GET', body, signal, authenticated = true } = {}) {
+export async function workspaceRequest(path, { method = 'GET', body, signal, authenticated = true, invalidateOnUnauthorized = true } = {}) {
   const headers = {};
   const multipart = body instanceof FormData;
   if (body && !multipart) headers['Content-Type'] = 'application/json';
@@ -13,7 +13,7 @@ export async function workspaceRequest(path, { method = 'GET', body, signal, aut
     if (error.name === 'AbortError') throw error;
     throw new Error('Cannot reach the workspace service. Check your connection and try again.');
   }
-  if (response.status === 401 && authenticated) onUnauthorized();
+  if (response.status === 401 && authenticated && invalidateOnUnauthorized) onUnauthorized();
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     const message = typeof data.detail === 'string' && response.status < 500 ? data.detail : ({ 401: 'Your session has expired. Sign in again.', 403: 'You do not have access to this resource.', 413: 'This file is too large.', 429: 'Too many requests. Wait a moment and try again.' }[response.status] || `The service could not complete this request (${response.status}). Try again.`);

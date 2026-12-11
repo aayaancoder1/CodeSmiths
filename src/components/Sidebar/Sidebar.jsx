@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Compass, FileSearch, Files, Network, Route, Users, X } from 'lucide-react';
+import { BookOpen, Compass, FileSearch, Files, Network, Route, UserRound, Users, X } from 'lucide-react';
 import BrandMark from '../Brand/BrandMark';
 import { useSession } from '../../context/SessionContext';
 
@@ -43,6 +43,7 @@ export default function Sidebar({ open, onClose }) {
         {items.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition-colors duration-100 ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Icon size={18} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span></NavLink>)}
         {account && <NavLink to="/onboarding" onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Route size={18} strokeWidth={1.8} aria-hidden="true"/><span>Workspace setup</span></NavLink>}
         {account?.is_owner && <NavLink to="/members" onClick={onClose} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline ${isActive ? 'bg-ui-surface-raised text-ui-text-primary' : 'text-ui-text-secondary hover:bg-ui-surface-raised hover:text-ui-text-primary'}`}><Users size={18} strokeWidth={1.8} aria-hidden="true"/><span>Members</span></NavLink>}
+        {account && <NavLink to="/login" onClick={onClose} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-ui-text-secondary no-underline hover:bg-ui-surface-raised hover:text-ui-text-primary"><UserRound size={18} strokeWidth={1.8} aria-hidden="true"/><span>Account</span></NavLink>}
       </nav>
       <div className="border-t border-ui-border px-5 py-5 text-xs leading-5 text-ui-text-secondary">{account ? 'Private local workspace. Inspect source passages before relying on generated answers.' : 'An exploratory demo. Sign in to upload documents and ask questions.'}</div>
     </aside>
