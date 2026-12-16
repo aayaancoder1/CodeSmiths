@@ -2,14 +2,19 @@
 
 import asyncio
 import json
+import os
 import time
 from secrets import token_urlsafe
 from uuid import uuid4
 
 import httpx
 
-BASE_URL = "http://127.0.0.1:18002"
-USERS = 4
+BASE_URL = os.environ.get("BENCH_BASE_URL", "http://127.0.0.1:18002")
+USERS = int(os.environ.get("BENCH_USERS", "4"))
+REPEATS = int(os.environ.get("BENCH_REPEATS", "100"))
+UNIQUE = os.environ.get("BENCH_UNIQUE", "0") == "1"
+assert BASE_URL in {"http://127.0.0.1:18002", "http://api:8000"}
+assert 1 <= USERS <= 4 and 1 <= REPEATS <= 2500
 
 
 async def main() -> None:
@@ -28,7 +33,10 @@ async def main() -> None:
 
         async def worker(number: int, token: str) -> dict:
             headers = {"Authorization": f"Bearer {token}"}
-            content = (f"Synthetic indexing marker {number} {suffix}.\n" * 100).encode()
+            content = "".join(
+                f"Synthetic indexing marker {number} {suffix} line {line if UNIQUE else 0}.\n"
+                for line in range(REPEATS)
+            ).encode()
             document_id = None
             started = time.perf_counter()
             try:
@@ -57,7 +65,8 @@ async def main() -> None:
 
         started = time.perf_counter()
         results = await asyncio.gather(*(worker(number, token) for number, token in enumerate(tokens)))
-        print(json.dumps({"users": USERS, "wall_seconds": round(time.perf_counter() - started, 2),
+        print(json.dumps({"users": USERS, "repeats": REPEATS, "unique_lines": UNIQUE,
+                          "wall_seconds": round(time.perf_counter() - started, 2),
                           "results": results}, indent=2))
 
 

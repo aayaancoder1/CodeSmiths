@@ -1,5 +1,6 @@
 import logging
 import hashlib
+from time import perf_counter
 from datetime import datetime
 from typing import Any, Dict, List
 from uuid import UUID
@@ -29,6 +30,7 @@ class IngestionService:
 
     async def ingest_connector_document(self, conn_doc: ConnectorDocument, source_type: str, existing_document_id: UUID | None = None) -> Document:
         """Processes a single document payload through the full ingestion pipeline."""
+        started = perf_counter()
         try:
             # 1. Check if document container already exists
             existing_doc_row = None
@@ -60,6 +62,7 @@ class IngestionService:
                 # 2. Document Parser (Binary -> Plain Text)
                 parser = get_parser(mime_type=conn_doc.mime_type, file_extension=conn_doc.file_extension)
                 extracted_text = parser.parse(conn_doc.content)
+                parse_seconds = perf_counter() - started
                 text_hash = hashlib.sha256(extracted_text.encode("utf-8")).hexdigest()
                 
                 # Check if content has changed
@@ -81,6 +84,7 @@ class IngestionService:
                 # 2. Document Parser (Binary -> Plain Text)
                 parser = get_parser(mime_type=conn_doc.mime_type, file_extension=conn_doc.file_extension)
                 extracted_text = parser.parse(conn_doc.content)
+                parse_seconds = perf_counter() - started
                 
                 # New Document ingestion
                 doc_data = {
@@ -110,6 +114,7 @@ class IngestionService:
 
             # 5. Text Chunking
             chunks = self.chunker.chunk_text(extracted_text)
+            chunk_seconds = perf_counter() - started - parse_seconds
             db_chunks = []
             for c in chunks:
                 db_chunks.append(
@@ -177,6 +182,10 @@ class IngestionService:
                 job_type="document_index", status="pending"
             ))
             await self.db.flush()
+
+            logger.info("ingest_stage bytes=%d chunks=%d parse_and_lookup_seconds=%.3f chunk_seconds=%.3f db_and_metadata_seconds=%.3f total_seconds=%.3f",
+                        len(conn_doc.content), len(chunks), parse_seconds, chunk_seconds,
+                        perf_counter() - started - parse_seconds - chunk_seconds, perf_counter() - started)
 
             return doc
 
