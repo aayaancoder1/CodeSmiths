@@ -17,7 +17,7 @@ Updated 16 December 2026 against `origin/main` at `9d7cea3` (merged PRs #3–42)
 
 - [ ] **Live answer quality:** run a bounded Gemini evaluation with synthetic authorized passages and a securely supplied key; score claim support, citations, conflict, abstention, injection, failures, latency, tokens and cost. No key is configured in the isolated API at this review, so live results cannot be claimed.
 - [ ] **Production trust boundary:** validate a deployment configuration with HTTPS, private data services, secret injection, persistent storage, health, limits, backups and rollback in isolated staging. No public or real-data deployment is authorized.
-- [ ] **Operational visibility:** add protected aggregate API/model metrics, worker heartbeat and queue age/depth/failure signals; verify controlled outage detection and recovery. Current logs and `/ready` are narrower.
+- [ ] **Operational visibility:** protected API/model metrics, worker heartbeat, queue age/depth/failure signals and an optional private seven-day Prometheus collector now exist (#44 and current branch). Configure and verify alert delivery/ownership and remaining service-outage signals before production release.
 - [ ] **Identity recovery:** provide a verified delivery channel for forgotten-password recovery, or keep self-service recovery unavailable and explicitly block real-user release. Signed-in password change is already implemented.
 - [ ] **Security closeout:** rerun the threat matrix for tenant/IDOR/ACL/session/CSRF/CORS/file/job/cache/injection paths, resolve any confirmed critical/high defect, and record final scans and hosted CI results.
 
