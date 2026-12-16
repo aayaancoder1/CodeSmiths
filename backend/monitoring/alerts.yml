@@ -1,0 +1,38 @@
+groups:
+  - name: codesmiths
+    rules:
+      - alert: CodeSmithsApiUnavailable
+        expr: up{job="codesmiths-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "CodeSmiths API metrics scrape is unavailable"}
+      - alert: CodeSmithsWorkerMissing
+        expr: codesmiths_workers_recent < 1
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "No indexing worker heartbeat in the last 30 seconds"}
+      - alert: CodeSmithsIndexingBacklog
+        expr: codesmiths_oldest_pending_job_seconds > 600
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Oldest pending indexing job is over 10 minutes old"}
+      - alert: CodeSmithsIndexingFailure
+        expr: delta(codesmiths_jobs{status="failed"}[15m]) > 0
+        for: 0m
+        labels: {severity: warning}
+        annotations: {summary: "A new indexing job failure was recorded"}
+      - alert: CodeSmithsApiErrors
+        expr: sum(increase(codesmiths_api_requests_total{status_class="5xx"}[5m])) / clamp_min(sum(increase(codesmiths_api_requests_total[5m])), 1) > 0.05 and sum(increase(codesmiths_api_requests_total[5m])) >= 20
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "API 5xx rate exceeded 5% with at least 20 requests"}
+      - alert: CodeSmithsApiLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(codesmiths_api_request_seconds_bucket[5m]))) > 2 and sum(increase(codesmiths_api_requests_total[5m])) >= 20
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "API p95 latency exceeded two seconds"}
+      - alert: CodeSmithsModelFailures
+        expr: sum(increase(codesmiths_model_requests_total{outcome="failure"}[5m])) / clamp_min(sum(increase(codesmiths_model_requests_total[5m])), 1) > 0.05 and sum(increase(codesmiths_model_requests_total[5m])) >= 20
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Model request failure rate exceeded 5%"}
