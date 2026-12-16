@@ -1,6 +1,8 @@
 """Index committed document chunks with local embeddings."""
 
 from pathlib import Path
+import logging
+from time import perf_counter
 
 from fastembed import TextEmbedding
 from qdrant_client import QdrantClient, models
@@ -14,29 +16,37 @@ from app.models.job import Job
 COLLECTION = "codesmiths_chunks_v1"
 MODEL = "BAAI/bge-small-en-v1.5"
 DIMENSIONS = 384
+logger = logging.getLogger(__name__)
 
 
 def index_chunks(client: QdrantClient, embedder: TextEmbedding, chunks: list[Chunk], job: Job) -> None:
     if not chunks:
         return
+    started = perf_counter()
     if not client.collection_exists(COLLECTION):
         client.create_collection(COLLECTION, vectors_config=models.VectorParams(size=DIMENSIONS, distance=models.Distance.COSINE))
-    vectors = list(embedder.embed([chunk.text for chunk in chunks]))
-    if len(vectors) != len(chunks) or any(len(vector) != DIMENSIONS for vector in vectors):
+    embed_started = perf_counter()
+    unique_texts = list(dict.fromkeys(chunk.text for chunk in chunks))
+    vectors = list(embedder.embed(unique_texts))
+    embed_seconds = perf_counter() - embed_started
+    if len(vectors) != len(unique_texts) or any(len(vector) != DIMENSIONS for vector in vectors):
         raise ValueError("Embedding model returned an unexpected number or size of vectors")
+    vectors_by_text = dict(zip(unique_texts, vectors))
     client.upsert(
         collection_name=COLLECTION,
         wait=True,
         points=[models.PointStruct(
-            id=str(chunk.id), vector=vector.tolist(),
+            id=str(chunk.id), vector=vectors_by_text[chunk.text].tolist(),
             payload={
                 "tenant_id": str(job.tenant_id),
                 "document_id": str(job.document_id),
                 "version": job.version,
                 "chunk_id": str(chunk.id),
             },
-        ) for chunk, vector in zip(chunks, vectors)],
+        ) for chunk in chunks],
     )
+    logger.info("index_stage job=%s chunks=%d unique_texts=%d setup_seconds=%.3f embedding_seconds=%.3f qdrant_seconds=%.3f",
+                job.id, len(chunks), len(unique_texts), embed_started - started, embed_seconds, perf_counter() - embed_started - embed_seconds)
 
 
 def delete_document_vectors(client: QdrantClient, job: Job) -> None:
