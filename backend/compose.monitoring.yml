@@ -1,0 +1,40 @@
+services:
+  api:
+    networks: [default, monitoring]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.listen-address=0.0.0.0:9090
+    ports:
+      - 127.0.0.1:19090:9090
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    secrets: [ops_metrics_token]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [monitoring]
+
+secrets:
+  ops_metrics_token:
+    file: ../.local-monitoring/ops_metrics_token
+
+networks:
+  monitoring:
+    internal: true
+
+volumes:
+  prometheus_data:
