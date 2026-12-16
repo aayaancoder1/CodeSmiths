@@ -12,6 +12,7 @@ Updated 16 December 2026 against `origin/main` at `9d7cea3` (merged PRs #3–42)
 - [x] Dependency advisory checks, static scan, full-history secret scan, fixable high/critical image gate, hardened API/worker containers (#11–13, #23–24, #29–31, #42). The frontend transitive `semver` advisory published on 15 December was patched in #42.
 - [x] Cold backup and disposable restore with provenance comparison (#11); hosted backend/frontend/browser/secrets/image checks pass on #42.
 - [x] Synthetic concurrent document reads and upload/indexing baselines (#40–41); stage profiling identified repeated embeddings as the large repeated-text bottleneck and exact-text reuse was verified (#42). Distinct-text 178.9 KB indexing still took 32.58 s on one local worker.
+- [x] A bounded one-versus-two-worker comparison on four 28.3 KB distinct-text documents completed without failures; two-worker wall time was 21.55–25.34 s versus 27.44 s with one worker. The isolated stack was returned to one worker.
 
 ## Critical release blockers
 
@@ -24,7 +25,7 @@ Updated 16 December 2026 against `origin/main` at `9d7cea3` (merged PRs #3–42)
 ## Important reliability and closure work
 
 - [ ] Verify replacement, reindex, deletion and permission changes during processing with synthetic data; test PostgreSQL, Redis, Qdrant, Neo4j and Gemini outage behavior.
-- [ ] Benchmark distinct-text documents with concurrent users and at least one controlled multi-worker configuration; record latency, throughput, failure rate and resource samples. Repeated-text optimization is measured, not a general large-file capacity claim.
+- [ ] Determine safe limits for sustained arrivals, concurrent large distinct-text documents and PDF/DOCX workloads; record percentile latency and peak resources before claiming deployment capacity. The bounded two-worker comparison is not a capacity guarantee.
 - [ ] Complete authenticated upload-to-answer browser journeys and final light/dark, desktop/tablet/mobile, keyboard and accessibility review.
 - [ ] Consolidate final implementation, deployment, recovery, security, AI, performance and learning reports; update architecture and remediation backlog; recalculate weighted score and separate readiness verdicts.
 
