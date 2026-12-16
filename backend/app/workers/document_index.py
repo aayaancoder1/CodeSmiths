@@ -2,6 +2,8 @@
 
 import asyncio
 import logging
+from datetime import datetime, timezone
+from time import perf_counter
 from uuid import UUID
 
 from app.db.session import async_session_maker
@@ -36,6 +38,8 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
         job_id = job.id
         attempts = job.attempts
         heartbeat = asyncio.create_task(keep_job_lease(job_id, attempts))
+        started = perf_counter()
+        queue_seconds = max(0.0, (datetime.now(timezone.utc) - job.created_at).total_seconds())
         try:
             if job.job_type == "document_delete":
                 client = await asyncio.to_thread(local_qdrant_client)
@@ -45,18 +49,25 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
                 await asyncio.to_thread(delete_job_graph, job)
             else:
                 chunks = await load_indexable_chunks(db, job)
+                load_seconds = perf_counter() - started
                 if not chunks:
                     raise ValueError("Document has no indexable chunks")
                 client, embedder = await asyncio.to_thread(local_index_clients)
+                client_seconds = perf_counter() - started - load_seconds
                 check_job_lease(heartbeat)
                 await asyncio.to_thread(index_chunks, client, embedder, chunks, job)
+                vector_seconds = perf_counter() - started - load_seconds - client_seconds
                 check_job_lease(heartbeat)
                 await asyncio.to_thread(index_job_graph, job, chunks)
+                graph_seconds = perf_counter() - started - load_seconds - client_seconds - vector_seconds
                 check_job_lease(heartbeat)
                 await asyncio.to_thread(delete_stale_document_vectors, client, job)
             check_job_lease(heartbeat)
             await finish_document_job(db, job_id, expected_attempts=attempts)
             await db.commit()
+            if job.job_type == "document_index":
+                logger.info("index_job job=%s queue_seconds=%.3f db_load_seconds=%.3f client_seconds=%.3f vector_seconds=%.3f graph_seconds=%.3f total_seconds=%.3f",
+                            job_id, queue_seconds, load_seconds, client_seconds, vector_seconds, graph_seconds, perf_counter() - started)
         except JobLeaseLost:
             logger.warning("Document indexing job %s lease was lost", job_id)
             await db.rollback()

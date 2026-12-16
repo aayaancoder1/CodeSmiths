@@ -1,12 +1,16 @@
 """Conservative, passage-backed relationship extraction and Neo4j storage."""
 
 import re
+import logging
+from time import perf_counter
 from dataclasses import dataclass
 from uuid import UUID
 
 from neo4j import GraphDatabase
 
 from app.config.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 WORD = r"[A-Z][\w-]{1,79}(?:\.[\w-]+)*"
@@ -70,11 +74,13 @@ def delete_job_graph(job) -> None:
 
 def replace_document_graph(driver, tenant_id: UUID, document_id: UUID, version: int, chunks: list) -> int:
     """Replace one document's generated relationships in one graph transaction."""
+    started = perf_counter()
     relations = [
         (chunk, relation)
         for chunk in chunks
         for relation in extract_supported_relations(chunk.text)
     ]
+    extract_seconds = perf_counter() - started
     with driver.session(database="neo4j") as session:
         session.run(
             "CREATE CONSTRAINT knowledge_entity_tenant_key IF NOT EXISTS "
@@ -102,6 +108,8 @@ def replace_document_graph(driver, tenant_id: UUID, document_id: UUID, version: 
                     quote=relation.quote,
                 ).consume()
         session.execute_write(write)
+    logger.info("graph_stage chunks=%d relations=%d extraction_seconds=%.3f neo4j_seconds=%.3f",
+                len(chunks), len(relations), extract_seconds, perf_counter() - started - extract_seconds)
     return len(relations)
 
 
