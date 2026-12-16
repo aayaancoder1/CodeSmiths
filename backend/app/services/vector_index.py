@@ -45,8 +45,8 @@ def index_chunks(client: QdrantClient, embedder: TextEmbedding, chunks: list[Chu
             },
         ) for chunk in chunks],
     )
-    logger.info("index_stage job=%s chunks=%d unique_texts=%d setup_seconds=%.3f embedding_seconds=%.3f qdrant_seconds=%.3f",
-                job.id, len(chunks), len(unique_texts), embed_started - started, embed_seconds, perf_counter() - embed_started - embed_seconds)
+    logger.info("index_stage chunks=%d unique_texts=%d setup_seconds=%.3f embedding_seconds=%.3f qdrant_seconds=%.3f",
+                len(chunks), len(unique_texts), embed_started - started, embed_seconds, perf_counter() - embed_started - embed_seconds)
 
 
 def delete_document_vectors(client: QdrantClient, job: Job) -> None:
