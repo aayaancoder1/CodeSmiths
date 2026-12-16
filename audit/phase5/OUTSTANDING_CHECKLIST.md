@@ -1,45 +1,36 @@
-# Phase 5 working checklist
+# Phase 5 closure ledger
 
-Updated 10 December 2026 against merged PRs #3–30 and the current main tree. This is a task ledger, not a readiness verdict.
+Updated 16 December 2026 against `origin/main` at `9d7cea3` (merged PRs #3–42), the implementation, hosted Verify results, and the Phase 5 reports. This is a task ledger; passing CI does not establish release readiness.
 
 ## Verified and merged
 
-- [x] Locked frontend/backend clean installation, isolated Compose startup and migration CI (#3, #5).
-- [x] Worker crash recovery and lease fencing (#6, #10).
-- [x] HttpOnly DB-backed sessions, logout, Origin check and Redis login throttle (#8, #9).
-- [x] Isolated cold backup and restore with data/provenance comparison (#11).
-- [x] Frontend and Python runtime advisory gates and zero known advisories at the checked locks (#12, #13); this is time-bound.
-- [x] Public backend exception response redaction (#14).
-- [x] ESLint advisory fix and flat lint configuration (#16).
-- [x] Safe operational logging and audit stdout redaction (#15).
-- [x] Bounded caller-controlled correlation IDs and explicit threat model (#17).
-- [x] PDF/DOCX upload, indexing, search and browser verification (#18).
-- [x] Document and conversation pagination, tenant-safe HTTP paging, mobile controls (#19).
-- [x] Registration and invitation attempt limits backed by Redis (#20).
-- [x] Bounded structured request summaries without raw URLs or credentials (#21).
-- [x] Production HTTPS origin validation and aligned CORS (#22).
-- [x] Read-only API/worker roots, dropped capabilities and local PDF/DOCX smoke (#23).
-- [x] Hosted Chromium demo, responsive and axe smoke in both themes (#24).
-- [x] Invitation revocation, bounded job listing and independent security review (#25).
-- [x] Citation validation against supplied passages and 40-question synthetic retrieval benchmark (#26, #27).
-- [x] Bounded Gemini retry and validated token telemetry (#28).
-- [x] Pinned static application and full-history secret scanning gates (#29, #30).
+- [x] Locked installs, isolated Compose startup/migrations, clean checkout, health checks, durable worker claims and recovery (#3–10).
+- [x] HttpOnly database sessions, logout, rotation, expiry/revocation browser journey, Redis auth rate limits, invitation revocation, signed-in password change and account UI (#8–9, #20, #25, #32–33, #38–39).
+- [x] Tenant/ACL regression coverage, bounded upload and DOCX validation, PDF/DOCX browser journeys, paginated documents/conversations and job list (#18–19, #25).
+- [x] Structured request logs, correlation IDs, safe errors, readiness timeout, threat model and operational runbook (#14–15, #17, #21, #34–35, #37).
+- [x] Exact-passage citation validation, 40-question synthetic retrieval evaluation, bounded Gemini retries/token telemetry (#26–28). Vector and graph-assisted recall were equal in that corpus.
+- [x] Dependency advisory checks, static scan, full-history secret scan, fixable high/critical image gate, hardened API/worker containers (#11–13, #23–24, #29–31, #42). The frontend transitive `semver` advisory published on 15 December was patched in #42.
+- [x] Cold backup and disposable restore with provenance comparison (#11); hosted backend/frontend/browser/secrets/image checks pass on #42.
+- [x] Synthetic concurrent document reads and upload/indexing baselines (#40–41); stage profiling identified repeated embeddings as the large repeated-text bottleneck and exact-text reuse was verified (#42). Distinct-text 178.9 KB indexing still took 32.58 s on one local worker.
 
-## In progress
+## Critical release blockers
 
-- [ ] Independent security regression matrix and confirmed defect fixes (current branch).
+- [ ] **Live answer quality:** run a bounded Gemini evaluation with synthetic authorized passages and a securely supplied key; score claim support, citations, conflict, abstention, injection, failures, latency, tokens and cost. No key is configured in the isolated API at this review, so live results cannot be claimed.
+- [ ] **Production trust boundary:** validate a deployment configuration with HTTPS, private data services, secret injection, persistent storage, health, limits, backups and rollback in isolated staging. No public or real-data deployment is authorized.
+- [ ] **Operational visibility:** add protected aggregate API/model metrics, worker heartbeat and queue age/depth/failure signals; verify controlled outage detection and recovery. Current logs and `/ready` are narrower.
+- [ ] **Identity recovery:** provide a verified delivery channel for forgotten-password recovery, or keep self-service recovery unavailable and explicitly block real-user release. Signed-in password change is already implemented.
+- [ ] **Security closeout:** rerun the threat matrix for tenant/IDOR/ACL/session/CSRF/CORS/file/job/cache/injection paths, resolve any confirmed critical/high defect, and record final scans and hosted CI results.
 
-## Remaining implementation and evidence
+## Important reliability and closure work
 
-- [ ] Independent threat review and security matrix: tenant, IDOR, ACL revocation, XSS/CSRF/CORS, upload/path/SSRF, SQL/Cypher, job and cache isolation; add regression cases for confirmed gaps.
-- [x] Atomic session rotation and expired/revoked-session local browser journey (#32 and current branch).
-- [ ] Account recovery with verified identity and a safe delivery channel.
-- [ ] Remaining replacement/reindex/delete formats, large document and simultaneous-user/worker tests.
-- [ ] Semantic claim review, live Gemini reliability/latency/cost, generated-answer prompt-injection and abstention tests. Current branch measures a 14-document/40-question retrieval corpus, with one unanswerable false source and no graph recall lift.
-- [ ] Worker metrics, aggregate operational metrics, alert delivery and troubleshooting validation. `OBSERVABILITY_GUIDE.md` now defines current signals and initial alert thresholds; no deployed monitoring is claimed.
-- [ ] Concurrency, latency percentile, throughput and resource benchmarks with bottleneck analysis.
-- [ ] Hosted container image gate (current branch; local image scan passed with zero fixable high/critical findings).
-- [ ] TLS/private-network/secret/storage/limits deployment configuration validated in isolated staging; backup retention and production rollback. `OPERATIONS_RUNBOOK.md` covers the isolated local stack and explicitly marks production procedures unverified.
-- [ ] Final browser responsive/accessibility/theme verification; full regression; all Phase 5 reports, architecture/backlog update, weighted scores and separate readiness verdicts.
+- [ ] Verify replacement, reindex, deletion and permission changes during processing with synthetic data; test PostgreSQL, Redis, Qdrant, Neo4j and Gemini outage behavior.
+- [ ] Benchmark distinct-text documents with concurrent users and at least one controlled multi-worker configuration; record latency, throughput, failure rate and resource samples. Repeated-text optimization is measured, not a general large-file capacity claim.
+- [ ] Complete authenticated upload-to-answer browser journeys and final light/dark, desktop/tablet/mobile, keyboard and accessibility review.
+- [ ] Consolidate final implementation, deployment, recovery, security, AI, performance and learning reports; update architecture and remediation backlog; recalculate weighted score and separate readiness verdicts.
 
-No public deployment, paid infrastructure or Phase 6 work is authorized.
+## Non-blocking future enhancements
+
+- [ ] Investigate graph retrieval improvements only if a later corpus shows a measurable benefit. The existing 40-question corpus showed no recall lift.
+- [ ] Consider automatic session rotation, online/incremental backup, managed alert delivery and broader load testing after the bounded release gates are satisfied. These do not substitute for the critical controls above.
+
+No paid infrastructure, public deployment, real organizational data, or Phase 6 work is authorized.
