@@ -6,6 +6,7 @@ from time import perf_counter
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from fastapi import Request, Response
 from app.core.context import tenant_id_ctx, request_id_ctx
+from app.ops_metrics import API_LATENCY, API_REQUESTS
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +35,16 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             return response
         finally:
             route = request.scope.get("route")
+            route_name = route.path if route else "unmatched"
+            duration = perf_counter() - started
+            if route_name != "/internal/metrics":
+                method = request.method if request.method in {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"} else "OTHER"
+                API_REQUESTS.labels(method, route_name, f"{status_code // 100}xx").inc()
+                API_LATENCY.labels(route_name).observe(duration)
             logger.info(json.dumps({
                 "event": "http_request", "request_id": request_id,
-                "method": request.method, "route": route.path if route else "unmatched",
-                "status": status_code, "duration_ms": round((perf_counter() - started) * 1000, 2),
+                "method": request.method, "route": route_name,
+                "status": status_code, "duration_ms": round(duration * 1000, 2),
             }, separators=(",", ":")))
             # 5. Clean up task context variables to prevent bleed across concurrent requests
             request_id_ctx.reset(token_request_id)

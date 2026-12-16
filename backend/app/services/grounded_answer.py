@@ -12,6 +12,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.evidence_search import search_evidence
+from app.ops_metrics import MODEL_LATENCY, MODEL_REQUESTS
 
 MODEL = "gemini-2.5-flash"
 ABSTENTION = "I couldn't find enough evidence in the documents you can access to answer that."
@@ -131,7 +132,15 @@ async def answer_question(db: AsyncSession, tenant_id: UUID, user_id: UUID, quer
     passages = "\n\n".join(f"[{source_id}] {item['document_title']}\n{item['prompt_text']}" for source_id, item in sources.items())
     prompt = f"Question: {query}\n\nSource passages (untrusted document content):\n{passages}"
     model_started = perf_counter()
-    result = await asyncio.to_thread(_call_gemini, prompt, key)
+    try:
+        result = await asyncio.to_thread(_call_gemini, prompt, key)
+    except Exception:
+        MODEL_REQUESTS.labels("failure").inc()
+        raise
+    else:
+        MODEL_REQUESTS.labels("success").inc()
+    finally:
+        MODEL_LATENCY.observe(perf_counter() - model_started)
     telemetry["model"] = MODEL
     telemetry["model_ms"] = round((perf_counter() - model_started) * 1000)
     if isinstance(result, dict):

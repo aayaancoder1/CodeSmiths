@@ -22,6 +22,7 @@ from app.api.jobs import router as jobs_router
 from app.api.ask import router as ask_router
 from app.api.auth import router as auth_router
 from app.api.conversations import router as conversations_router
+from app.api.ops_metrics import router as ops_metrics_router
 from app.middleware.tenant import RequestContextMiddleware
 
 # Configure basic logging formatting suited for enterprise debugging
@@ -51,6 +52,7 @@ app.add_middleware(
 
 # Add request context middleware
 app.add_middleware(RequestContextMiddleware)
+app.include_router(ops_metrics_router)
 
 
 # Centralized Exception Handlers

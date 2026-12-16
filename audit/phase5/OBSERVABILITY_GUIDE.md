@@ -1,6 +1,6 @@
 # Phase 5 observability and alert definitions
 
-Updated 10 December 2026. This describes the current development baseline and the alert contract to implement before a staffed production release. It does not claim a deployed dashboard, exporter or paging service.
+Updated 16 December 2026. This describes the current isolated development signals and the alert contract to implement before a staffed production release. It does not claim a deployed dashboard or paging service.
 
 ## Signals available now
 
@@ -8,6 +8,8 @@ Updated 10 December 2026. This describes the current development baseline and th
 - The request middleware writes one compact JSON `http_request` record with request ID, HTTP method, route template, status and duration in milliseconds. It omits raw URL, query, document content and credentials (`backend/app/middleware/tenant.py`). The response includes `X-Request-ID` for correlation.
 - The document worker logs failed jobs, lost leases and claim failures without exception text or source content (`backend/app/workers/document_index.py`). Its retry loop sleeps two seconds after a claim failure. The `jobs` table records status, attempts, scheduled retry and lease deadline (`backend/app/models/job.py`).
 - Grounded-answer responses include per-request retrieval and model duration, source counts, model attempts and provider token usage when available (`backend/app/services/grounded_answer.py`). This is response telemetry, not a durable metrics time series. It must not be logged with answer text or source passages.
+- `GET /internal/metrics` exports Prometheus text only when `OPS_METRICS_TOKEN` is configured with at least 32 characters and supplied in `X-Ops-Token`. Without a configured token it returns 404; a wrong token returns 403. It is omitted from OpenAPI. The API container alone receives the token in isolated Compose. Put the endpoint on a private monitoring network in a deployment; never place the token in the frontend.
+- The exporter includes bounded API route-template/status-class request counters and latency buckets; model-call success/failure counters and latency buckets; per-status global job counts, oldest pending age, recent worker heartbeat count, and API process CPU/memory. It has no tenant, document, prompt, answer or credential labels. These in-process API counters reset on restart and do not aggregate replicas. Queue counts are queried from PostgreSQL at scrape time; worker heartbeat keys expire after 30 seconds in Redis.
 
 ## Proposed alert contract
 
@@ -30,6 +32,10 @@ These are starting thresholds, **not measured service objectives**. Tune only af
 3. For a suspected queue stall, inspect counts by `status`, oldest `created_at`, `run_after` and `lease_until` in the isolated `jobs` table. Check the worker and Qdrant/Neo4j before retrying; restarting the API alone does not process jobs.
 4. Verify a recovery with a new synthetic upload and its completed index job. Do not mutate shared or production jobs as a probe.
 
+## Controlled worker outage, 16 December 2026
+
+With a generated test-only token in ignored `.env`, the isolated private-network scrape returned 403 without the token and 200 with it. It reported `codesmiths_workers_recent 1.0`. After the one local worker was stopped and its 30-second Redis heartbeat expired, the protected scrape reported `0.0`; after restart it reported `1.0`. The worker was restored. This verifies detection of this controlled outage, not alert delivery or every failure mode. The local metrics scrape also reported zero pending/running jobs at that moment; historical completed/failed counts were present but are not treated as a fresh failure rate.
+
 ## Remaining implementation
 
-Add an aggregate metrics collector, worker heartbeat and queue metrics, model failure counters, resource measurements, dashboards, and alert delivery. Test outages and alert behavior in isolated staging before assigning owners or claiming operational readiness. The Redis readiness ping now runs off the event loop with two-second socket connection and read timeouts; this prevents a slow probe from stalling unrelated async requests but is not a full concurrency benchmark.
+Configure a private scraper, retained time series, dashboard or equivalent query surface, and alert delivery. Test PostgreSQL/Redis/Qdrant/Neo4j/Gemini outages and alert behavior in isolated staging before assigning owners or claiming operational readiness. The Redis readiness ping runs off the event loop with two-second socket connection and read timeouts; this prevents a slow probe from stalling unrelated async requests but is not a full concurrency benchmark.
