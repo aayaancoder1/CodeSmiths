@@ -4,15 +4,30 @@ import asyncio
 import logging
 from datetime import datetime, timezone
 from time import perf_counter
+from uuid import uuid4
 from uuid import UUID
 
+from redis.asyncio import Redis
+
 from app.db.session import async_session_maker
+from app.config.config import settings
 from app.services.job_queue import JobLeaseLost, claim_document_job, finish_document_job, renew_document_job_lease
 from app.services.vector_index import delete_document_vectors, delete_stale_document_vectors, index_chunks, load_indexable_chunks, local_index_clients, local_qdrant_client
 from app.graph.provenance import delete_job_graph, index_job_graph
 
 logger = logging.getLogger(__name__)
 HEARTBEAT_SECONDS = 60
+
+
+async def publish_worker_heartbeat() -> None:
+    key = f"codesmiths:worker:heartbeat:{uuid4().hex}"
+    async with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
+        while True:
+            try:
+                await redis.set(key, "1", ex=30)
+            except Exception:
+                logger.warning("Worker heartbeat unavailable")
+            await asyncio.sleep(10)
 
 
 async def keep_job_lease(job_id: UUID, attempts: int) -> None:
@@ -87,15 +102,20 @@ async def run_once(tenant_id: UUID | None = None) -> bool:
 
 
 async def run_forever() -> None:
-    while True:
-        try:
-            worked = await run_once()
-        except Exception as exc:
-            logger.error("Document worker could not claim or finish a job; retrying: %s", type(exc).__name__)
-            await asyncio.sleep(2)
-            continue
-        if not worked:
-            await asyncio.sleep(2)
+    heartbeat = asyncio.create_task(publish_worker_heartbeat())
+    try:
+        while True:
+            try:
+                worked = await run_once()
+            except Exception as exc:
+                logger.error("Document worker could not claim or finish a job; retrying: %s", type(exc).__name__)
+                await asyncio.sleep(2)
+                continue
+            if not worked:
+                await asyncio.sleep(2)
+    finally:
+        heartbeat.cancel()
+        await asyncio.gather(heartbeat, return_exceptions=True)
 
 
 if __name__ == "__main__":
