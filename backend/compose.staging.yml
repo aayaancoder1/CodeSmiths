@@ -67,7 +67,7 @@ services:
       context: ..
       dockerfile: backend/Dockerfile.frontend
     ports:
-      - 127.0.0.1:18443:8443
+      - 127.0.0.1:18443:18443
     volumes:
       - caddy_data:/data
       - caddy_config:/config

@@ -1,0 +1,4 @@
+# Disposable restore project: keep all staging services private and unpublished.
+services:
+  frontend:
+    ports: !reset []
