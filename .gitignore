@@ -11,3 +11,4 @@ audit/phase1/pytest-cache/
 backend/storage/
 backend/.local-backups/
 .local-monitoring/
+.local-staging/

@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import os
+from pathlib import Path
 from time import perf_counter, sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -126,6 +127,9 @@ async def answer_question(db: AsyncSession, tenant_id: UUID, user_id: UUID, quer
     if not evidence:
         return {"answer": ABSTENTION, "citations": [], "status": "insufficient_evidence", "telemetry": telemetry}
     key = os.getenv("GEMINI_API_KEY")
+    secret_file = Path("/run/secrets/GEMINI_API_KEY")
+    if not key and secret_file.is_file():
+        key = secret_file.read_text().strip()
     if not key:
         raise ModelUnavailable("GEMINI_API_KEY is not configured")
     sources = {f"S{i}": {**item, "prompt_text": item["text"][:1500]} for i, item in enumerate(evidence, 1)}

@@ -24,6 +24,13 @@ def test_production_accepts_supplied_credentials():
     assert settings.ENVIRONMENT == "production"
 
 
+def test_signing_key_can_be_loaded_from_mounted_secret(tmp_path, monkeypatch):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    (tmp_path / "SECRET_KEY").write_text("s" * 48)
+    loaded = Settings(_env_file=None, _secrets_dir=tmp_path)
+    assert loaded.SECRET_KEY == "s" * 48
+
+
 @pytest.mark.parametrize("origin", [
     "http://app.example.test", "https://localhost", "https://127.0.0.1",
     "https://app.example.test/path", "https://app.example.test?token=secret",

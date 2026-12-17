@@ -31,6 +31,9 @@ services:
 
   migrate:
     networks: [private]
+    environment:
+      SECRET_KEY: !reset null
+    secrets: [SECRET_KEY]
 
   api:
     ports: !reset []
@@ -40,6 +43,10 @@ services:
       ENVIRONMENT: production
       DEBUG: "false"
       FRONTEND_ORIGIN: https://codesmiths.test:18443
+      SECRET_KEY: !reset null
+      GEMINI_API_KEY: !reset null
+      OPS_METRICS_TOKEN: !reset null
+    secrets: [SECRET_KEY, GEMINI_API_KEY, OPS_METRICS_TOKEN]
     networks: [edge, private]
     mem_limit: 1g
     cpus: 1
@@ -49,6 +56,9 @@ services:
     volumes: !override
       - backend_data:/data
     networks: [private, egress]
+    environment:
+      SECRET_KEY: !reset null
+    secrets: [SECRET_KEY]
     mem_limit: 4g
     cpus: 2
 
@@ -81,3 +91,11 @@ networks:
 volumes:
   caddy_data:
   caddy_config:
+
+secrets:
+  SECRET_KEY:
+    file: ../.local-staging/SECRET_KEY
+  GEMINI_API_KEY:
+    file: ../.local-staging/GEMINI_API_KEY
+  OPS_METRICS_TOKEN:
+    file: ../.local-staging/OPS_METRICS_TOKEN
