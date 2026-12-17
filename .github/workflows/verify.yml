@@ -35,6 +35,7 @@ jobs:
       - run: node backend/create-phase4-env.mjs
       - run: node backend/create-staging-secrets.mjs
       - run: docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml config --quiet
+      - run: docker compose -p codesmiths-phase5-staging-restore --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml -f backend/compose.staging-restore.yml config --quiet
       - run: docker build -t codesmiths-frontend:staging -f backend/Dockerfile.frontend .
       - run: docker run --rm --entrypoint caddy codesmiths-frontend:staging validate --config /etc/caddy/Caddyfile
 
