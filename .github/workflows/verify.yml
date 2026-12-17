@@ -27,6 +27,16 @@ jobs:
       - run: docker save -o "${{ runner.temp }}/codesmiths-backend.tar" codesmiths-backend:scan
       - run: docker run --rm -v "${{ runner.temp }}:/scan:ro" anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c docker-archive:/scan/codesmiths-backend.tar --fail-on high --only-fixed -q
 
+  staging-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: node backend/create-phase4-env.mjs
+      - run: docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml config --quiet
+      - run: docker build -t codesmiths-frontend:staging -f backend/Dockerfile.frontend .
+      - run: docker run --rm --entrypoint caddy codesmiths-frontend:staging validate --config /etc/caddy/Caddyfile
+
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
