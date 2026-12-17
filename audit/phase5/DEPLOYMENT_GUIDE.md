@@ -1,5 +1,7 @@
 # Isolated HTTPS staging configuration
 
+**17 December closure:** Local CA trust, authenticated browser access, clean locked backend build, cold restoration and rollback are now verified; see `FRONTEND_VERIFICATION.md` and `STAGING_OUTAGE_MATRIX.md`. The final frontend Caddy/Alpine image failed a fixable-high Grype scan and has no blocking hosted image gate. Do not use this image for a public release. See `KNOWN_LIMITATIONS.md` for the remaining infrastructure dependencies.
+
 Updated 16 December 2026. `backend/compose.staging.yml` is a disposable local staging overlay for synthetic data. It is **not** authorization or a complete configuration for public production deployment.
 
 ## Layout and controls

@@ -1,5 +1,7 @@
 # Phase 5 operations runbook
 
+**17 December closure:** The local HTTPS staging restore and rollback matched all recorded application fingerprints; controlled API, PostgreSQL, Redis, Qdrant and Neo4j outages recovered. Use `STAGING_OUTAGE_MATRIX.md` for observed statuses and limits. Offsite retention, alert notification delivery, production RPO/RTO and a patched frontend runtime image remain open; this runbook applies to isolated synthetic data only.
+
 Updated 10 December 2026. These procedures apply to the disposable, loopback-bound `codesmiths-phase4-local` stack with synthetic data. They are not instructions to operate a public production service.
 
 ## Start and verify

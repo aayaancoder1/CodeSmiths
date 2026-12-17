@@ -2,7 +2,7 @@
 
 CodeSmiths is a development-stage organizational knowledge workspace. In an authenticated local workspace, users can upload documents, wait for indexing, search source passages, explore extracted relationships, ask questions, and inspect cited evidence. A separate public demo shows the interface without accessing workspace data.
 
-**Readiness:** Phase 4 is an isolated development baseline. Phase 5 hardening is in progress. Do not use real organizational data or deploy publicly. See [Phase 4 limitations](audit/phase4/KNOWN_LIMITATIONS.md) and [implementation evidence](audit/phase4/IMPLEMENTATION_REPORT.md).
+**Readiness:** Phase 5 has a verified local synthetic-data baseline, but the final frontend runtime image fails a fixable-high vulnerability scan. Public demonstration and production use with real organizational data are not ready. Do not deploy publicly. See the [Phase 5 implementation report](audit/phase5/IMPLEMENTATION_REPORT.md), [test results](audit/phase5/TEST_RESULTS.md), and [known limitations](audit/phase5/KNOWN_LIMITATIONS.md).
 
 ## What works locally
 
@@ -12,7 +12,7 @@ CodeSmiths is a development-stage organizational knowledge workspace. In an auth
 - Saved inquiries and optional Gemini 2.5 Flash answers with source quotes. The app abstains when evidence is insufficient and reports model unavailability honestly. Exact quotation is checked against the passage supplied to the model; semantic support for every generated claim is not independently proved.
 - Responsive light and dark interfaces for the real workspace and labeled demo.
 
-External connector sync remains disabled. File upload is the only working integration. Hosted CI now checks tests, builds, browser smoke, dependencies, secrets, application code and the backend image. An independent security review and isolated cold backup/restore drill are recorded under [Phase 5](audit/phase5/OUTSTANDING_CHECKLIST.md). Aggregate monitoring, production deployment controls and a verified account-recovery channel remain incomplete.
+External connector sync remains disabled. File upload is the only working integration. Hosted CI checks tests, builds, browser smoke, dependencies, secrets, application code and the backend image; it does not yet scan the frontend runtime image. A bounded live Gemini evaluation, independent security review, local cold restore/rollback and controlled service-outage drills are recorded under [Phase 5](audit/phase5/OUTSTANDING_CHECKLIST.md). Protected aggregate monitoring exists, but production alert delivery and verified account recovery remain incomplete.
 
 ## Local setup
 
