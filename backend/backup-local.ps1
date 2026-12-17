@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Destination)
+param([Parameter(Mandatory)][string]$Destination, [switch]$Staging)
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -7,12 +7,15 @@ if (Test-Path -LiteralPath $backupPath) { throw "Backup destination already exis
 if (-not (Test-Path -LiteralPath (Join-Path $repo '.env'))) { throw 'Generate the isolated local .env first.' }
 
 $compose = @('--env-file', '.env', '-f', 'backend/compose.phase4.yml', '-f', 'backend/compose.phase4.runtime.yml')
+if ($Staging) { $compose += @('-f', 'backend/compose.staging.yml') }
+$expectedProject = if ($Staging) { 'codesmiths-phase5-staging' } else { 'codesmiths-phase4-local' }
 $archiveImage = 'redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe'
 $volumeNames = @('postgres', 'redis', 'qdrant', 'neo4j_data', 'backend_data')
+if ($Staging) { $volumeNames += @('caddy_data', 'caddy_config') }
 Push-Location $repo
 try {
     $project = (& docker compose @compose config --format json | ConvertFrom-Json).name
-    if ($LASTEXITCODE -ne 0 -or $project -ne 'codesmiths-phase4-local') { throw 'Refusing to back up a non-local Compose project.' }
+    if ($LASTEXITCODE -ne 0 -or $project -ne $expectedProject) { throw 'Refusing to back up an unexpected Compose project.' }
     foreach ($name in $volumeNames) {
         & docker volume inspect "${project}_$name" *> $null
         if ($LASTEXITCODE -ne 0) { throw "Required local volume is missing: $name" }

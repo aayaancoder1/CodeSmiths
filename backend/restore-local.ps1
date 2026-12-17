@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Source)
+param([Parameter(Mandatory)][string]$Source, [switch]$Staging)
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -6,11 +6,13 @@ $backupPath = (Resolve-Path -LiteralPath $Source).Path
 $manifestPath = Join-Path $backupPath 'manifest.json'
 if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'Backup manifest is missing.' }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-if ($manifest.format -ne 1 -or $manifest.project -ne 'codesmiths-phase4-local') { throw 'Unsupported local backup manifest.' }
+$expectedProject = if ($Staging) { 'codesmiths-phase5-staging' } else { 'codesmiths-phase4-local' }
+if ($manifest.format -ne 1 -or $manifest.project -ne $expectedProject) { throw 'Unsupported local backup manifest.' }
 
 $archiveImage = 'redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe'
-$project = 'codesmiths-phase5-restore'
+$project = if ($Staging) { 'codesmiths-phase5-staging-restore' } else { 'codesmiths-phase5-restore' }
 $volumeNames = @('postgres', 'redis', 'qdrant', 'neo4j_data', 'backend_data')
+if ($Staging) { $volumeNames += @('caddy_data', 'caddy_config') }
 $existingVolumes = @(& docker volume ls --format '{{.Name}}')
 if ($LASTEXITCODE -ne 0) { throw 'Could not inspect Docker volumes.' }
 foreach ($name in $volumeNames) {
@@ -30,4 +32,8 @@ foreach ($name in $volumeNames) {
     if ($LASTEXITCODE -ne 0) { throw "Restore failed: $name; inspect the new disposable volumes before retrying." }
 }
 Write-Output "Restored to new, unpublished local volumes for project $project."
-Write-Output 'Start with backend/compose.restore.yml after verifying the original local .env is still available.'
+if ($Staging) {
+    Write-Output 'Start with backend/compose.staging.yml and backend/compose.staging-restore.yml after verifying ignored secrets are available.'
+} else {
+    Write-Output 'Start with backend/compose.restore.yml after verifying the original local .env is still available.'
+}
