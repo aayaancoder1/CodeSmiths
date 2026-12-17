@@ -1,5 +1,11 @@
 # Phase 5 independent security review
 
+## Closure update, 17 December 2026
+
+This section supersedes older status statements below. Merged PRs #3–51 now include session rotation, signed-in password change, invitation revocation, protected metrics, a backend runtime image gate, and 164 passing hosted backend tests. The selected authenticated HTTPS browser journey included a cross-workspace abstention probe in the bounded Gemini evaluation. The five-service staging outage matrix returned sanitized failures and recovered. These are selected regressions, not a penetration test or a proof of tenant isolation for every state transition.
+
+The final frontend runtime image was separately scanned with the pinned Grype scanner and **failed** the fixable-high gate on Caddy/Go/Alpine packages. Hosted CI does not yet scan that image. This supersedes any implication that both runtime images passed. A patched final image and blocking CI scan are prerequisites for a public release. The browser-facing bearer token in authentication JSON and absence of verified forgotten-password recovery remain unresolved. Secret scanning reported no leaks in the tested repository history; the live Gemini key remains in an ignored local secret file and was not printed or committed.
+
 Updated 8 December 2026. This review covers the active application and isolated synthetic tests. It is not a penetration test or a certification. The independent code review found no confirmed critical cross-workspace read in active routes; untested combinations remain.
 
 | Attack surface | Evidence checked | Result and remaining risk |

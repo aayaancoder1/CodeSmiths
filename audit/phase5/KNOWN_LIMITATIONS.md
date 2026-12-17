@@ -1,13 +1,22 @@
 # Phase 5 known limitations
 
-Updated 16 December 2026 against merged PRs #3–42. See `OUTSTANDING_CHECKLIST.md` for release priorities and linked reports for measured evidence.
+Updated 17 December 2026 after PR #51 and the isolated staging drills.
 
-- **Real data and public deployment:** Not approved. An isolated HTTPS staging overlay passed private-port, proxy and synthetic upload-to-index checks, but it uses a local untrusted CA and ignored local environment credentials. Clean backend image rebuilding was blocked by package registry timeouts. Managed secrets, trusted TLS, storage encryption, resource sizing, retention and staging rollback are not validated.
-- **Account recovery:** Sessions persist, revoke and rotate; invitations can be revoked. Signed-in users can change a known password from the account screen, which revokes all sessions, but no verified forgotten-password delivery channel exists. Browser login/rotation still returns a bearer string in JSON alongside its HttpOnly cookie.
-- **AI quality:** The 40-question synthetic retrieval corpus calibrates retrieval, and exact citations are validated against passages sent to Gemini. Claim-level semantic support, live-model reliability, prompt-injection resistance, broad abstention accuracy and actual token cost remain unmeasured on the current isolated stack. The API had no `GEMINI_API_KEY` on 16 December. Graph-assisted retrieval showed no recall gain in the measured corpus.
-- **Operational monitoring:** Structured request logs, stage timings, protected aggregate API/model metrics, worker heartbeat and queue gauges now exist. An optional private Prometheus collector and seven alert rules were validated locally; alert delivery and ownership are absent. `/ready` checks PostgreSQL and Redis only. Process-local counters reset on API restart and do not aggregate replicas.
-- **Performance and failure recovery:** Eight isolated synthetic users completed 96 document-list requests without failure; four concurrent 6.2 KB documents and four repeated-text 155 KB documents indexed successfully. A distinct-text 178.9 KB document took 32.58 s on one worker. Four 28.3 KB distinct-text documents took 27.44 s with one worker and 21.55–25.34 s with two in bounded runs. These are local measurements, not production capacity. Sustained load, representative formats and the full PostgreSQL/Redis/Qdrant/Neo4j/Gemini outage matrix remain open. Docker Desktop host port forwarding was unavailable during the 16 December run, so the later benchmarks ran inside the private Compose network.
-- **Backup:** An isolated cold backup and disposable restore drill passed, but online backups, offsite encrypted retention, a scheduled restore exercise and production RPO/RTO are not established.
-- **Security evidence:** Tenant and ACL regressions, an independent review, static scan, full-history secret scan, dependency checks and a fixable high/critical image scan gate exist. They do not prove the absence of authorization defects. The latest image scan still had medium and lower findings. No production penetration test is claimed.
+## Release-blocking defects
 
-Accordingly, local synthetic development remains the supported use. Isolated staging, public synthetic-demo release, production deployment and real organizational data each require separate final verification and authorization. Do not infer readiness from passing CI alone.
+- The pinned frontend Caddy/Alpine runtime image fails the fixable-high Grype gate. Go library findings require a patched Caddy binary/image; Alpine package updates alone are insufficient. Hosted CI currently scans only the backend image.
+- A public endpoint has no approved hosting provider, domain, publicly trusted certificate, or externally managed secret store. The local CA is trusted only inside the isolated test environment.
+- There is no verified forgotten-password delivery/identity recovery flow. It remains disabled. Browser authentication still exposes the bearer value in JSON alongside the HttpOnly cookie, so browser-facing response minimization remains open before broader exposure.
+
+## Restricted-deployment limits
+
+- Gemini answer quality was manually reviewed on only nine selected synthetic questions; seven real model calls do not establish general grounding, injection resistance, rate-limit reliability or cost. Exact citation validation does not prove semantic entailment. Graph-assisted retrieval did not improve recall on the 40-question corpus.
+- The local staging backup was cold and restored to an unpublished project. Offsite encrypted retention, scheduled restore tests, production RPO/RTO and alert delivery are absent. Process-local metrics reset on API restart; alert ownership is unset.
+- The five-service outage matrix used short, single-service interruptions. In-flight job recovery, sustained multi-service failure, provider failure and full production capacity are unmeasured. One 178.9 KB distinct-text document took 32.58 seconds on one local worker.
+- The authenticated browser journey and selected axe checks cover tested paths and viewport sizes, not all assistive technologies or every route.
+
+## Optional commercial enhancements
+
+Verified email recovery, managed integrations, online incremental backup, distributed metrics, automatic session rotation and broader representative load/AI evaluations may be valuable for an enterprise release. Unsupported integrations and recovery remain disabled; no synthetic substitute is presented as a live service.
+
+The supported use is local development and private isolated verification with synthetic data. Public demonstration and real organizational data are not ready.
