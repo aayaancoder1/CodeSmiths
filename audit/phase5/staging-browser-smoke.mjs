@@ -1,0 +1,53 @@
+import { chromium } from 'playwright';
+import { randomBytes } from 'node:crypto';
+import assert from 'node:assert/strict';
+
+const base = 'https://codesmiths.test:18443';
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.setDefaultTimeout(90000);
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+const suffix = Date.now();
+try {
+  const ready = await page.request.get(`${base}/api/backend/ready`);
+  assert.equal(ready.status(), 200);
+  await page.goto(`${base}/login`);
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Workspace name').fill(`Staging browser ${suffix}`);
+  await page.getByLabel('Email', { exact: true }).fill(`staging-browser-${suffix}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill(randomBytes(24).toString('base64url'));
+  await page.getByRole('button', { name: 'Create workspace' }).click();
+  await page.getByRole('heading', { name: 'Your workspace is ready' }).waitFor();
+  await page.goto(`${base}/documents`);
+  await page.getByRole('heading', { name: 'Documents', exact: true }).waitFor();
+  const [uploadResponse] = await Promise.all([
+    page.waitForResponse(response => response.url().includes('/documents/upload')),
+    page.getByLabel('Upload document', { exact: true }).setInputFiles({
+      name: 'staging-browser-fixture.txt', mimeType: 'text/plain',
+      buffer: Buffer.from('The synthetic recovery owner is the platform operations team. The test-only review period is seven days.'),
+    }),
+  ]);
+  assert.equal(uploadResponse.status(), 201, await uploadResponse.text());
+  await page.getByRole('row').filter({ hasText: 'staging-browser-fixture.txt' })
+    .getByRole('cell', { name: 'completed', exact: true }).waitFor();
+  await page.goto(`${base}/knowledge-graph`);
+  await page.getByRole('heading', { name: 'Knowledge graph', exact: true }).waitFor();
+  await page.goto(`${base}/documents`);
+  for (const theme of ['light', 'dark']) {
+    await page.getByLabel('Theme preference').selectOption(theme);
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+      await page.screenshot({ path: `/out/staging-${theme}-${width}.png`, fullPage: true });
+    }
+  }
+  assert.deepEqual(errors, []);
+  const logout = await page.request.post(`${base}/api/backend/auth/logout`, { headers: { Origin: base } });
+  assert.equal(logout.status(), 204);
+  await page.goto(`${base}/members`);
+  await page.getByText('Sign in to manage a local workspace.').waitFor();
+  console.log('Trusted HTTPS staging browser journey passed: registration, upload/indexing, graph, themes, four widths, logout.');
+} finally {
+  await browser.close();
+}
