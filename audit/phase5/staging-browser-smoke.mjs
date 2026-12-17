@@ -1,10 +1,12 @@
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const base = 'https://codesmiths.test:18443';
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
 page.setDefaultTimeout(90000);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -31,6 +33,35 @@ try {
   assert.equal(uploadResponse.status(), 201, await uploadResponse.text());
   await page.getByRole('row').filter({ hasText: 'staging-browser-fixture.txt' })
     .getByRole('cell', { name: 'completed', exact: true }).waitFor();
+  await page.goto(`${base}/chat`);
+  await page.getByLabel('Ask a question', { exact: true }).fill('Who owns synthetic recovery?');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  const answer = page.locator('.ask-answer-text');
+  await answer.waitFor();
+  assert.match(await answer.innerText(), /platform operations team/i);
+  const desktopA11y = await new AxeBuilder({ page }).analyze();
+  assert.deepEqual(desktopA11y.violations.map(issue => issue.id), [], 'Desktop answer accessibility violations');
+  const citation = page.locator('.ask-answer .ask-source').first();
+  assert.match(await citation.innerText(), /staging-browser-fixture\.txt/);
+  await citation.click();
+  const inspector = page.getByRole('dialog', { name: 'Source inspector' });
+  assert.match(await inspector.locator('blockquote').innerText(), /platform operations team/i);
+  await page.screenshot({ path: '/out/staging-answer-light-1440.png', fullPage: true });
+  await page.keyboard.press('Escape');
+  assert.equal(await citation.evaluate(element => document.activeElement === element), true);
+  await page.getByLabel('Theme preference').selectOption('dark');
+  await page.setViewportSize({ width: 390, height: 900 });
+  await citation.click();
+  await page.waitForFunction(() => Math.abs(document.querySelector('.ask-inspector').getBoundingClientRect().left) < 2);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+  assert.equal(await inspector.locator('blockquote').evaluate(element => element.scrollWidth > element.clientWidth + 1), false);
+  const mobileA11y = await new AxeBuilder({ page }).analyze();
+  assert.deepEqual(mobileA11y.violations.map(issue => issue.id), [], 'Mobile evidence accessibility violations');
+  await page.screenshot({ path: '/out/staging-answer-dark-390.png', fullPage: true });
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await answer.waitFor();
+  assert.match(await answer.innerText(), /platform operations team/i);
   await page.goto(`${base}/knowledge-graph`);
   await page.getByRole('heading', { name: 'Knowledge graph', exact: true }).waitFor();
   await page.goto(`${base}/documents`);
@@ -47,7 +78,7 @@ try {
   assert.equal(logout.status(), 204);
   await page.goto(`${base}/members`);
   await page.getByText('Sign in to manage a local workspace.').waitFor();
-  console.log('Trusted HTTPS staging browser journey passed: registration, upload/indexing, graph, themes, four widths, logout.');
+  console.log('Trusted HTTPS staging browser journey passed: registration, upload/indexing, grounded answer/citation, saved history, graph, themes, four widths, logout.');
 } finally {
   await browser.close();
 }
