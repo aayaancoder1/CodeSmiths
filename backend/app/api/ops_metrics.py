@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from hmac import compare_digest
 import os
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import Response
@@ -21,6 +22,9 @@ router = APIRouter()
 
 def require_metrics_token(x_ops_token: str | None = Header(default=None)) -> None:
     secret = os.getenv("OPS_METRICS_TOKEN", "")
+    secret_file = Path("/run/secrets/OPS_METRICS_TOKEN")
+    if not secret and secret_file.is_file():
+        secret = secret_file.read_text().strip()
     if len(secret) < 32:
         raise HTTPException(status_code=404, detail="Not found")
     if x_ops_token is None or not compare_digest(x_ops_token, secret):
