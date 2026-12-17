@@ -13,10 +13,13 @@ The API runs with production-mode configuration and a secure session cookie. Con
 Use the ignored root `.env` generated for local testing. The staging project uses its random local credentials but new volumes. From the repository root:
 
 ```powershell
+node backend/create-staging-secrets.mjs
 docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml config --quiet
 docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml up -d --build --wait
 docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml ps
 ```
+
+The generator creates ignored, non-overwritten local files for the API signing key, operator metrics token and optional Gemini test key. The staging API reads the signing key from a Compose-mounted file; the worker and migration process receive the same file. The API reads the metrics token and optional Gemini key from mounted files. To supply a bounded test key, enter it directly into `.local-staging/GEMINI_API_KEY` from a trusted local terminal, then recreate only the staging API. Never print or commit the key. The database, Redis and Neo4j passwords still come from the ignored synthetic `.env`; this is **partial** file-based injection, not a production secret-store integration.
 
 For an isolated command-line HTTPS smoke, use the local CA bypass only against this disposable test endpoint: `curl.exe --insecure --resolve codesmiths.test:18443:127.0.0.1 https://codesmiths.test:18443/api/backend/ready`. A browser requires the staging CA to be trusted and the test hostname mapped locally. Never use `--insecure` for real organizational data.
 
@@ -26,12 +29,14 @@ Preserve named volumes when stopping: `docker compose --env-file .env -f backend
 
 Compose configuration inspection showed only frontend port 18443 published to loopback and no host ports for the API or data stores. The pinned frontend image built successfully and Caddy validated its configuration. A separate staging project started with healthy PostgreSQL, Redis and API. Through HTTPS, the frontend, API `/health` and `/ready` returned 200. A synthetic account registered through the proxy (201), uploaded a small TXT document (201), and its indexing job completed. Its test session was logged out (204). The cookie had `HttpOnly`, `SameSite=Strict` and `Secure` flags. One temporary tool output accidentally included this synthetic cookie before it was immediately revoked; no real data or production credential was involved.
 
-The locked backend image rebuild from a clean context could **not** be verified in this run: the package registry timed out while `uv sync` downloaded a wheel. To test the topology, a temporary local image was built from the existing verified local backend image with the current application source copied in; this is not a reproducible release artifact. The production Dockerfile was left unchanged. Host loopback forwarding on this Docker Desktop session was unavailable, so HTTPS was exercised from inside the frontend container with the expected hostname and the local CA bypass.
+The first locked backend image rebuild timed out while `uv sync` downloaded a wheel. The initial topology test therefore used a temporary local image built from an existing verified image; that first smoke was not a reproducible release-artifact test. Host loopback forwarding on this Docker Desktop session was unavailable, so HTTPS was exercised from inside the frontend container with the expected hostname and the local CA bypass.
+
+On 17 December, a clean locked backend image build completed locally from `backend/Dockerfile.phase4`, and the staging stack was recreated with freshly built API, worker and migration images. All services became healthy. The API loaded the mounted signing key while `SECRET_KEY`, `OPS_METRICS_TOKEN` and `GEMINI_API_KEY` were absent from its configured environment. The mounted metrics token returned 200; a wrong token returned 403. The HTTPS home and readiness routes returned 200 from inside Caddy. The current staging certificate was bypassed for these command-line checks and is still not publicly trusted.
 
 ## Release requirements still open
 
 - Replace the staging internal CA with a trusted public certificate and validate DNS, proxy headers and access controls for an approved deployment target.
-- Inject database, Redis, Neo4j, signing, model and monitoring secrets from a protected store. This staging overlay still uses the ignored local `.env` for synthetic credentials; it does not meet production secret-management requirements.
+- Inject database, Redis and Neo4j credentials from a protected store or approved deployment secret mechanism. Application signing, model and monitoring secrets are file-mounted for isolated staging, but local files and synthetic `.env` do not meet production secret-management requirements.
 - Validate clean backend image builds when package access is reliable; scan the final frontend and proxy image, then verify migration/rollback and backup/restore against staging volumes.
 - Configure protected monitoring access, alert delivery, retention, storage encryption, host firewalling and offsite backups. Set and rehearse RPO/RTO and recovery ownership.
 - Size CPU and memory using representative load. The configured container ceilings total more than 9 GiB, but no peak whole-stack profile or production cost estimate has been established.
