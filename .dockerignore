@@ -12,3 +12,6 @@
 !backend/
 !backend/Dockerfile.frontend
 !backend/Caddyfile.staging
+!backend/caddy-build/
+!backend/caddy-build/go.mod
+!backend/caddy-build/go.sum
