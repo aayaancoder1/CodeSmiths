@@ -1,12 +1,14 @@
 # Phase 5 independent security review
 
-## Closure update, 17 December 2026
+## Runtime image closure, 20 December 2026
 
-This section supersedes older status statements below. Merged PRs #3–51 now include session rotation, signed-in password change, invitation revocation, protected metrics, a backend runtime image gate, and 164 passing hosted backend tests. The selected authenticated HTTPS browser journey included a cross-workspace abstention probe in the bounded Gemini evaluation. The five-service staging outage matrix returned sanitized failures and recovered. These are selected regressions, not a penetration test or a proof of tenant isolation for every state transition.
+The original frontend Caddy runtime had 41 fixable high scanner matches across Go, `x/net`, `compress`, BusyBox, OpenSSL and zlib. A locked Caddy rebuild with patched Go dependencies and available Alpine updates passed the same gate locally and in hosted PR #53 CI. The hosted fresh backend image also passed. Four fixable medium OpenTelemetry matches remain in the final frontend image. See `FRONTEND_RUNTIME_SECURITY.md` for exact versions and fixes. An older cached local backend image failed a later scan on Debian `login`/`passwd`; a no-cache rebuild passed the gate and replaced the staging API/worker images.
 
-The final frontend runtime image was separately scanned with the pinned Grype scanner and **failed** the fixable-high gate on Caddy/Go/Alpine packages. Hosted CI does not yet scan that image. This supersedes any implication that both runtime images passed. A patched final image and blocking CI scan are prerequisites for a public release. The browser-facing bearer token in authentication JSON and absence of verified forgotten-password recovery remain unresolved. Secret scanning reported no leaks in the tested repository history; the live Gemini key remains in an ignored local secret file and was not printed or committed.
+All six hosted Verify jobs passed on PR #53, including the 164-test backend suite. The trusted authenticated staging browser journey passed after replacing only the frontend container with the exact scanned image. The browser test now also asserts that authenticated search returns the uploaded document. These checks narrow runtime supply-chain and regression risk; they do not replace a penetration test, broad model evaluation or deployment-specific security review.
 
-Updated 8 December 2026. This review covers the active application and isolated synthetic tests. It is not a penetration test or a certification. The independent code review found no confirmed critical cross-workspace read in active routes; untested combinations remain.
+## Earlier independent review, 8 December 2026
+
+The following table records the review as it stood on 8 December. Later fixes and scans are documented above and in the linked Phase 5 reports. This is not a penetration test or certification; untested authorization combinations remain.
 
 | Attack surface | Evidence checked | Result and remaining risk |
 |---|---|---|

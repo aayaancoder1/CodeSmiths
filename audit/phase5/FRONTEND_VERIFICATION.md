@@ -1,5 +1,7 @@
 # Authenticated staging frontend verification
 
+**20 December update:** The same journey passed against the patched, exact-scanned Caddy runtime image under the locally trusted CA. An explicit authenticated `/api/search` assertion was added after indexing and passed, in addition to the live answer/citation and graph checks below. The light desktop and dark mobile evidence screenshots were regenerated and visually reviewed in the ignored local build directory; the application frontend source and design were unchanged.
+
 On 17 December 2026, `staging-browser-smoke.mjs` ran in Chromium on the isolated staging edge network with the local Caddy CA installed in Chromium and Node trust stores. The script registered a synthetic workspace, uploaded and indexed a TXT document, sent a live Gemini question, inspected its exact quoted citation, reloaded persisted conversation history, explored the graph, switched light and dark themes, checked 1440/768/390/320 px document layouts, and logged out. It did not disable TLS verification. The answer matched the source passage, and the source inspector quote fit at 390 px after its entrance completed. Screenshots are in `screenshots/staging-answer-light-1440.png`, `screenshots/staging-answer-dark-390.png`, and the eight `staging-{light,dark}-{width}.png` document captures.
 
 | Before | After | Why |
