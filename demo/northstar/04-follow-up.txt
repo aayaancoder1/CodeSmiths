@@ -1,0 +1,6 @@
+Northstar Operations — INC-274 follow-up decisions
+Synthetic demonstration document. All names, dates, systems, and facts below are fictional.
+
+On 16 October 2026, Mira Chen assigned Platform Operations to add a staged configuration check for Meridian Ledger. Commerce Engineering will add a synthetic checkout probe before approving the next rollout. The teams agreed to review the probe result together at the next release meeting. No owner or due date was recorded for a customer notification task; do not infer one from this note.
+
+The follow-up does not revise the incident timeline: customer impact began at 09:42 UTC, rollback occurred at 10:11 UTC, and failures returned to baseline at 10:18 UTC on 14 October 2026. This document records decisions, while the incident review records observed impact.
