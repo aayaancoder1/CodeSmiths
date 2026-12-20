@@ -31,8 +31,14 @@ try {
     }),
   ]);
   assert.equal(uploadResponse.status(), 201, await uploadResponse.text());
+  const uploaded = await uploadResponse.json();
   await page.getByRole('row').filter({ hasText: 'staging-browser-fixture.txt' })
     .getByRole('cell', { name: 'completed', exact: true }).waitFor();
+  const search = await page.request.post(`${base}/api/search`, {
+    headers: { Origin: base }, data: { query: 'synthetic recovery owner platform operations team' },
+  });
+  assert.equal(search.status(), 200, await search.text());
+  assert.ok((await search.json()).some(item => item.document_id === uploaded.document_id));
   await page.goto(`${base}/chat`);
   await page.getByLabel('Ask a question', { exact: true }).fill('Who owns synthetic recovery?');
   await page.getByRole('button', { name: 'Send question' }).click();

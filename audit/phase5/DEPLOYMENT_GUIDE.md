@@ -1,6 +1,6 @@
 # Isolated HTTPS staging configuration
 
-**17 December closure:** Local CA trust, authenticated browser access, clean locked backend build, cold restoration and rollback are now verified; see `FRONTEND_VERIFICATION.md` and `STAGING_OUTAGE_MATRIX.md`. The final frontend Caddy/Alpine image failed a fixable-high Grype scan and has no blocking hosted image gate. Do not use this image for a public release. See `KNOWN_LIMITATIONS.md` for the remaining infrastructure dependencies.
+**20 December closure:** Local CA trust, authenticated browser access, clean locked backend build, cold restoration and rollback are verified; see `FRONTEND_VERIFICATION.md` and `STAGING_OUTAGE_MATRIX.md`. The frontend now rebuilds Caddy with patched, locked Go dependencies; the exact final image and a fresh backend build passed mandatory hosted fixable-high scans. See `FRONTEND_RUNTIME_SECURITY.md`. This remains a local synthetic staging configuration, not a public deployment guide for real data. See `KNOWN_LIMITATIONS.md` for the remaining hosting dependencies.
 
 Updated 16 December 2026. `backend/compose.staging.yml` is a disposable local staging overlay for synthetic data. It is **not** authorization or a complete configuration for public production deployment.
 
@@ -8,7 +8,7 @@ Updated 16 December 2026. `backend/compose.staging.yml` is a disposable local st
 
 The overlay creates a separate `codesmiths-phase5-staging` project with fresh named volumes. PostgreSQL, Redis, Qdrant, Neo4j, the API and worker publish no host ports. A dedicated internal network carries data-service traffic; the Caddy frontend reaches only the API on an edge network. The worker has a separate egress network for model downloads. The only published port is `127.0.0.1:18443` for HTTPS. Caddy serves the built frontend and strips `/api/backend` before forwarding to the API. Its `tls internal` certificate is for local validation only and is not publicly trusted.
 
-The API runs with production-mode configuration and a secure session cookie. Containers retain the existing read-only API/worker roots, dropped capabilities and named data volumes. The overlay adds CPU/memory ceilings and restart policies. Database migration must complete before API/worker startup. The frontend build uses digest-pinned Node 22 and Caddy 2.11.9 images. Root `.dockerignore` limits its build context to frontend assets and excludes `.env`, audit artifacts and backend data.
+The API runs with production-mode configuration and a secure session cookie. Containers retain the existing read-only API/worker roots, dropped capabilities and named data volumes. The overlay adds CPU/memory ceilings and restart policies. Database migration must complete before API/worker startup. The frontend build uses digest-pinned Node 22, Go 1.27.5 and Caddy 2.11.9 images. Locked Go modules build the patched Caddy binary; available Alpine packages are upgraded before the final-image scan. Root `.dockerignore` limits its build context to frontend assets, the Go module lock files and Caddy configuration; it excludes `.env`, audit artifacts and backend data.
 
 ## Reproduce with synthetic data
 
@@ -43,7 +43,7 @@ The isolated API outage drill returned HTTPS 502 while the API was stopped and 2
 
 - Replace the staging internal CA with a trusted public certificate and validate DNS, proxy headers and access controls for an approved deployment target.
 - Inject database, Redis and Neo4j credentials from a protected store or approved deployment secret mechanism. Application signing, model and monitoring secrets are file-mounted for isolated staging, but local files and synthetic `.env` do not meet production secret-management requirements.
-- Validate clean backend image builds when package access is reliable; scan the final frontend and proxy image, then verify migration/rollback and backup/restore against staging volumes.
+- Rebuild both runtime images for each proposed release and require the hosted fixable-high gates. Use `docker build --no-cache -t codesmiths-backend:rc -f backend/Dockerfile.phase4 backend` when verifying a local backend image after a new OS advisory; a cached `apt-get upgrade` layer retained vulnerable packages on 20 December. The cold staging migration/rollback and restore drill is recorded, but production recovery still needs target-specific validation.
 - Configure protected monitoring access, alert delivery, retention, storage encryption, host firewalling and offsite backups. Set and rehearse RPO/RTO and recovery ownership.
 - Size CPU and memory using representative load. The configured container ceilings total more than 9 GiB, but no peak whole-stack profile or production cost estimate has been established.
 

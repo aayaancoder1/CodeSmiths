@@ -1,10 +1,10 @@
 # Phase 5 known limitations
 
-Updated 17 December 2026 after PR #51 and the isolated staging drills.
+Updated 20 December 2026 after PR #53 and the patched runtime verification.
 
-## Release-blocking defects
+The frontend runtime image blocker is resolved for **fresh builds**: the patched Caddy image and freshly built backend image passed mandatory hosted fixable-high gates. An older cached local backend image failed a later scan on Debian `login`/`passwd`; a no-cache rebuild installed the security update, passed the local gate and replaced the staging API/worker images. Image scans must be repeated for each release because advisories and package repositories change.
 
-- The pinned frontend Caddy/Alpine runtime image fails the fixable-high Grype gate. Go library findings require a patched Caddy binary/image; Alpine package updates alone are insufficient. Hosted CI currently scans only the backend image.
+## Public-release blockers
 - A public endpoint has no approved hosting provider, domain, publicly trusted certificate, or externally managed secret store. The local CA is trusted only inside the isolated test environment.
 - There is no verified forgotten-password delivery/identity recovery flow. It remains disabled. Browser authentication still exposes the bearer value in JSON alongside the HttpOnly cookie, so browser-facing response minimization remains open before broader exposure.
 
@@ -19,4 +19,4 @@ Updated 17 December 2026 after PR #51 and the isolated staging drills.
 
 Verified email recovery, managed integrations, online incremental backup, distributed metrics, automatic session rotation and broader representative load/AI evaluations may be valuable for an enterprise release. Unsupported integrations and recovery remain disabled; no synthetic substitute is presented as a live service.
 
-The supported use is local development and private isolated verification with synthetic data. Public demonstration and real organizational data are not ready.
+The supported use is local development and an access-controlled synthetic demonstration inside the isolated staging environment. A hosted public demonstration still needs an approved target, public TLS, protected secrets and target-specific verification. Real organizational data are not ready.

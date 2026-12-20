@@ -1,10 +1,11 @@
 # Phase 5 release-candidate closure ledger
 
-Updated 17 December 2026 against merged PRs #3–51. See `IMPLEMENTATION_REPORT.md` for measured status and readiness verdicts.
+Updated 20 December 2026 against merged PRs #3–53. See `IMPLEMENTATION_REPORT.md` for measured status and readiness verdicts.
 
 ## Verified in the bounded synthetic release candidate
 
-- [x] Six hosted Verify jobs on PRs #50 and #51; 164 backend tests, frontend lint/build, browser smoke, dependency/static/secret checks and backend image scan.
+- [x] Six hosted Verify jobs on PR #53; 164 backend tests, frontend lint/build, browser smoke, dependency/static/secret checks and both freshly built runtime image scans.
+- [x] Rebuilt Caddy with pinned Go 1.27.5, `x/net` 0.64.0 and `compress` 1.20.2; upgraded Alpine packages; verified the exact final image and mandatory hosted gate.
 - [x] Authenticated HTTPS staging upload, indexing, live grounded answer, citation inspection, graph, persistent history, session logout, both themes and responsive widths.
 - [x] Nine selected live AI cases, seven model calls and recorded token/latency data; 40-question deterministic retrieval corpus.
 - [x] Clean locked backend build; ignored file-mounted model key; trusted local-CA HTTPS; cold seven-volume restore and rollback.
@@ -13,7 +14,7 @@ Updated 17 December 2026 against merged PRs #3–51. See `IMPLEMENTATION_REPORT.
 
 ## Blockers before public or real-data release
 
-- [ ] Replace the frontend runtime image with a patched Caddy binary and base; rescan the exact final image and add a blocking frontend-image gate to hosted CI. The current image failed a fixable-high scan.
+- [x] Replaced the vulnerable frontend runtime binary, rescanned the exact image and added a blocking hosted scan. Do not reuse the older vulnerable image.
 - [ ] Select an approved hosting provider and domain; provision a publicly trusted certificate, protected production secrets, private networks and persistent storage; validate there. None is authorized in this phase.
 - [ ] Establish verified recovery delivery/identity, offsite encrypted backup retention and a scheduled restore drill, and configure alert ownership/delivery for real users.
 - [ ] Review browser bearer-token response exposure before broader deployment and conduct provider-specific security and load acceptance.
