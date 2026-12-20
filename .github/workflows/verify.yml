@@ -37,7 +37,10 @@ jobs:
       - run: docker compose --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml config --quiet
       - run: docker compose -p codesmiths-phase5-staging-restore --env-file .env -f backend/compose.phase4.yml -f backend/compose.phase4.runtime.yml -f backend/compose.staging.yml -f backend/compose.staging-restore.yml config --quiet
       - run: docker build -t codesmiths-frontend:staging -f backend/Dockerfile.frontend .
+      - run: docker run --rm --entrypoint caddy codesmiths-frontend:staging version
       - run: docker run --rm --entrypoint caddy codesmiths-frontend:staging validate --config /etc/caddy/Caddyfile
+      - run: docker save -o "${{ runner.temp }}/codesmiths-frontend.tar" codesmiths-frontend:staging
+      - run: docker run --rm -v "${{ runner.temp }}:/scan:ro" anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c docker-archive:/scan/codesmiths-frontend.tar --fail-on high --only-fixed -q
 
   frontend:
     runs-on: ubuntu-latest
