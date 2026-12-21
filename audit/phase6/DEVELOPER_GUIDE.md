@@ -4,7 +4,7 @@ This is a reproducible **fictional-data** local setup. It is not a production de
 
 ## Prerequisites and first start
 
-Install a working Docker Desktop Linux engine, Node.js compatible with the checked-in npm lockfile, Python 3.12 and `uv`. Start Docker Desktop before Compose. The first-run generator creates an ignored `.env` with random local credentials and refuses to overwrite an existing one:
+Install a working Docker Desktop Linux engine and Compose (tested with v5.8.1), Node.js `^20.19.0 || >=22.12.0` as required by locked Vite (tested with v24.19.0), Python 3.12 and `uv`. Start Docker Desktop before Compose. The first-run generator creates an ignored `.env` with random local credentials and refuses to overwrite an existing one:
 
 ```powershell
 node backend/create-phase4-env.mjs
@@ -38,7 +38,7 @@ npm run build
 | `backend/app/api/` | Active FastAPI endpoints. |
 | `backend/app/services/`, `backend/app/workers/` | Ingestion, authorization, retrieval, grounded answers and durable indexing. |
 | `backend/app/models/`, `backend/alembic/` | Authoritative data model and migrations. |
-| `backend/compose*.yml` | Local runtime and isolated staging overlays. |
+| `backend/compose.phase4.yml`, `backend/compose.staging.yml` | Local runtime and isolated staging overlays. |
 | `demo/northstar/` | Fictional dossier, questions and browser verification script. |
 | `learning/` | Progressive codebase handbook. |
 | `audit/phase1/` through `audit/phase6/` | Assessment, design, implementation and release evidence. |

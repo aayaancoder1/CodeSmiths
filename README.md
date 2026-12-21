@@ -41,7 +41,7 @@ PostgreSQL is authoritative for identity, permissions, versions and conversation
 
 ## Run locally with fictional data
 
-Prerequisites: Docker Desktop with the Linux engine, Node.js compatible with `package-lock.json`, npm and Python 3.12 with `uv` for tests. From the repository root in PowerShell:
+Prerequisites: Docker Desktop with the Linux engine and Compose (tested with v5.8.1), Node.js `^20.19.0 || >=22.12.0` as required by the locked Vite package (tested with v24.19.0), npm and Python 3.12 with `uv` for tests. From the repository root in PowerShell:
 
 ```powershell
 node backend/create-phase4-env.mjs
