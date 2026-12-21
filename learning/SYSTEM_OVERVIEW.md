@@ -1,0 +1,11 @@
+# System overview
+
+CodeSmiths is a knowledge workspace for finding evidence in organizational documents. A user registers a workspace, uploads documents, waits for indexing, searches passages, asks an optional Gemini question and inspects exact source quotes. The graph shows relationships explicitly extracted from accessible text. A separate account-free tour is static and illustrative.
+
+The frontend is React/Vite (`src/`) served through a Caddy proxy in isolated staging. The active API is FastAPI under `backend/app`. PostgreSQL stores users, sessions, workspaces, document versions, chunks, ACLs, jobs and conversations. Redis stores transient rate-limit and worker heartbeat state. Qdrant indexes passage embeddings. Neo4j stores provenance-bearing relationships. Gemini 2.5 Flash is optional for answer generation; source search works without it.
+
+The shortest live path is `src/pages/Documents/WorkspaceDocuments.jsx` → `src/services/workspaceApi.js` → `backend/app/api/documents.py` → `backend/app/services/ingestion.py` → PostgreSQL job → `backend/app/workers/document_index.py` → Qdrant and Neo4j. The answer path starts at `src/pages/Chat/Chat.jsx`, passes through `backend/app/api/ask.py`, retrieves and authorizes source passages, then calls `backend/app/services/grounded_answer.py` if a model key is configured.
+
+Security has layers: the server derives workspace identity from the session; vector and graph queries include tenant scope; PostgreSQL verifies active version and document ACL before source text reaches the model or user. The derived indexes cannot grant access on their own. Source quotes are checked for exact inclusion in the passage supplied to Gemini. This validates citation identity and quotation, not whether every claim logically follows.
+
+The original Phase 1 score was 26/100 with unauthenticated paths, caller-chosen tenant identity, disconnected indexing and broken mobile layout. The Phase 5 baseline is 69/100 after the secured, functional rebuild. Public deployment and real organizational data remain out of scope until approved infrastructure and deployment-specific controls are verified. Start with the diagrams and evidence in `audit/phase6/ARCHITECTURE.md`.
