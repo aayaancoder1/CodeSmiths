@@ -1,0 +1,6 @@
+Northstar Operations — Runbook RB-12: Meridian Ledger configuration rollback
+Synthetic demonstration document. All names, dates, systems, and facts below are fictional.
+
+Runbook RB-12 applies when a Meridian Ledger configuration rollout increases authorization latency. Platform Operations checks the rollout identifier and error dashboard, pauses the rollout, restores the last known good configuration, and watches payment failure and authorization latency for at least ten minutes. Commerce Engineering confirms that Atlas Checkout requests have returned to baseline before the incident commander closes the incident.
+
+Runbook RB-12 references Meridian Ledger. The runbook does not authorize deleting payment records, changing access permissions, or bypassing the release review. A rollback restores the prior configuration; it does not repair an unrelated upstream outage.

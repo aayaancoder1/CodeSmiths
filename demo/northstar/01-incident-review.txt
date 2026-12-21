@@ -1,0 +1,6 @@
+Northstar Operations — INC-274 incident review
+Synthetic demonstration document. All names, dates, systems, and facts below are fictional.
+
+On 14 October 2026, the Atlas Checkout service returned elevated payment failures between 09:42 and 10:18 UTC. Atlas Checkout depends on Meridian Ledger for payment authorization records. A delayed Meridian Ledger configuration rollout raised authorization latency after the 09:42 deployment. The operations team rolled back that configuration at 10:11 UTC, and payment failures returned to baseline by 10:18 UTC.
+
+Mira Chen was incident commander. The team did not identify data loss or unauthorized access in this exercise. The review records a 36-minute customer impact window; it does not estimate lost revenue. Incident INC-274 references Runbook RB-12 for the rollback procedure. The next action is a staged configuration check before future Meridian Ledger rollouts.

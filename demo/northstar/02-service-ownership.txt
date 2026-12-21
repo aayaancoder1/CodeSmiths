@@ -1,0 +1,6 @@
+Northstar Operations — service ownership and dependencies
+Synthetic demonstration document. All names, dates, systems, and facts below are fictional.
+
+Atlas Checkout is owned by Commerce Engineering. Atlas Checkout depends on Meridian Ledger. Meridian Ledger is owned by Platform Operations. Meridian Ledger uses Cedar Queue for delayed authorization event processing. Cedar Queue is owned by Platform Operations.
+
+Commerce Engineering owns Atlas Checkout. Platform Operations owns Meridian Ledger. Platform Operations owns Cedar Queue. The ownership register was reviewed on 15 October 2026 after incident INC-274. Service ownership identifies the team to contact; it does not itself grant document access or prove a system is healthy.

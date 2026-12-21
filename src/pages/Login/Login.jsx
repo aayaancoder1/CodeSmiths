@@ -71,10 +71,10 @@ export default function Login() {
         </form>}
       </div>
       {!account && <><h2 id="demo-heading" className="font-serif text-2xl tracking-tight">A question is the beginning.</h2>
-      <p className="mt-3 max-w-md leading-6 text-ui-text-secondary">Explore the existing product path and see where its supporting systems still need work.</p>
+      <p className="mt-3 max-w-md leading-6 text-ui-text-secondary">Start with sample documents, then follow a question through evidence and relationships.</p>
       <ol className="mt-8 space-y-0">
         <li className="flex gap-4 border-t border-ui-border py-5"><FileText className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Find relevant material</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">Review the sample incident documents and their context.</p></div></li>
-        <li className="flex gap-4 border-t border-ui-border py-5"><Link2 className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Ask, then inspect</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">See how an answer presents sources. Live generation needs backend services.</p></div></li>
+        <li className="flex gap-4 border-t border-ui-border py-5"><Link2 className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Ask, then inspect</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">The tour is illustrative. Sign in and index a document to ask about real source passages.</p></div></li>
         <li className="flex gap-4 border-y border-ui-border py-5"><Network className="mt-1 shrink-0 text-ui-accent" size={21}/><div><b>Explore relationships</b><p className="mt-1 text-sm leading-6 text-ui-text-secondary">Open the graph explorer; unavailable data is labeled as unavailable.</p></div></li>
       </ol>
       <p className="mt-6 text-sm leading-6 text-ui-text-secondary">The guided demo stays separate from your signed-in document workspace.</p></>}
