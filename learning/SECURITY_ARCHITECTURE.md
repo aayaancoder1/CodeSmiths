@@ -1,0 +1,11 @@
+# Security architecture and its limits
+
+Start with the trust boundary. The browser sends a session cookie to the API through Caddy. `backend/app/dependencies/auth.py` validates that session and derives the user and workspace. Callers do not get to choose a tenant by adding a header. `backend/app/api/auth.py` handles registration, login, logout, session rotation, password change, invitations and member listing. Owner-only operations require explicit checks.
+
+Document access is layered. `backend/app/api/documents.py` checks the operation, `PermissionEngine` handles document ACLs, and retrieval rechecks candidate chunks against tenant, active version and read permission in PostgreSQL. Graph and conversation views also filter by the verified identity. `backend/app/api/conversations.py` revalidates saved citation visibility after permission changes. The rate limiter uses Redis to constrain authentication attempts. Upload validation constrains supported types and size; source passages are treated as untrusted instructions when sent to Gemini.
+
+The architecture defends against specific earlier defects. Phase 1 found caller-selected tenant identity, unauthenticated graph access, and weak upload authorization. Their replacements are covered by Phase 4–5 regression tests and staging probes. A synthetic outsider workspace in Phase 6 saw zero hits and an empty graph for the owner dossier. That probe is narrower than a complete penetration test.
+
+Residual boundaries are explicit: the browser-facing auth response still contains a bearer value in JSON as well as an HttpOnly cookie; forgotten-password recovery is disabled; external connector authorization is unavailable. Local staging uses a locally trusted CA and ignored files rather than a public certificate and managed secrets. There is no approved public host, offsite encrypted backup, alert delivery or real-data production validation. Do not put organizational data in the demo stack or claim a public deployment is secure from the local checks alone.
+
+For a review, trace a document search from `backend/app/api/ask.py:search_sources` through `search_evidence` and identify each authorization gate. Then inspect `backend/tests/` and `audit/phase5/SECURITY_REVIEW.md` to distinguish a test assertion from an observed live attack.
